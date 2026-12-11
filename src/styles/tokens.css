@@ -1,6 +1,7 @@
 /* ============================================================
    设计令牌 —— 参考 gxwtf.cn（广学五题坊）的配色、字体与圆角
-   亮色：白底 + 细线 + 深绯红强调色
+   主色：深红（crimson），不是品红
+   亮色：白底 + 细线 + 深红强调
    暗色：near-black 面板 + 暖白文字
    ============================================================ */
 
@@ -31,16 +32,16 @@
   --line: #e9eaee;
   --line-strong: #dee0e5;
   --hover: #f1f2f4;
-  --active-bg: #f8eef0;
+  --active-bg: #f7ecee;
 
-  /* 品牌色：站点 .cs-primary 的深绯红 */
+  /* 品牌色：深红（站点 .cs-primary #a31f34） */
   --brand: #a31f34;
-  --brand-hover: #8c1a2c;
-  --brand-2: #ff2d55;
-  --brand-soft: #fdf2f4;
-  --brand-line: #eed6db;
+  --brand-hover: #87182a;
+  --brand-2: #a31f34;
+  --brand-soft: #f9eef0;
+  --brand-line: #e4c9cf;
   --on-brand: #ffffff;
-  --focus: rgba(163, 31, 52, 0.3);
+  --focus: rgba(163, 31, 52, 0.32);
 
   --shadow-1: 0 1px 2px rgba(16, 19, 25, 0.05), 0 1px 1px rgba(16, 19, 25, 0.03);
   --shadow-2: 0 18px 40px -18px rgba(16, 19, 25, 0.28), 0 2px 6px rgba(16, 19, 25, 0.05);
@@ -48,8 +49,12 @@
   /* 代码 */
   --code-bg: #f7f8fa;
   --md-code-bg: #f2f3f6;
-  --md-code: #9c1636;
+  --md-code: #8f1a2c;
   --sel: rgba(163, 31, 52, 0.14);
+
+  /* 表格：足够清楚的边界与表头 */
+  --table-line: #9aa1ac;
+  --table-head-bg: #e9ebf0;
 
   /* Markdown 语法着色（CodeMirror） */
   --md-heading: #101319;
@@ -57,11 +62,11 @@
   --md-em: #3f4650;
   --md-strike: #949aa3;
   --md-link: #a31f34;
-  --md-url: #7b838e;
-  --md-list: #b0303f;
+  --md-url: #6f7780;
+  --md-list: #a3243a;
   --md-quote: #6d737c;
-  --md-hr: #d7d9df;
-  --md-meta: #9aa0a9;
+  --md-hr: #d0d3da;
+  --md-meta: #8b9299;
   --md-tag: #0b7a5b;
 
   /* 代码高亮 */
@@ -89,31 +94,34 @@
   --line: #262b33;
   --line-strong: #343b46;
   --hover: #21262e;
-  --active-bg: #33232a;
+  --active-bg: #332026;
 
-  --brand: #ff6b84;
-  --brand-hover: #ff8298;
-  --brand-2: #ff2d55;
-  --brand-soft: #2a1c23;
-  --brand-line: #4a2c36;
-  --on-brand: #1a0a10;
-  --focus: rgba(255, 107, 132, 0.35);
+  --brand: #d94255;
+  --brand-hover: #e75a6b;
+  --brand-2: #d94255;
+  --brand-soft: #2c1a1e;
+  --brand-line: #48272e;
+  --on-brand: #ffffff;
+  --focus: rgba(217, 66, 85, 0.4);
 
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5);
   --shadow-2: 0 22px 48px -22px rgba(0, 0, 0, 0.85), 0 2px 8px rgba(0, 0, 0, 0.4);
 
   --code-bg: #12151a;
   --md-code-bg: #232830;
-  --md-code: #ff93a8;
-  --sel: rgba(255, 107, 132, 0.24);
+  --md-code: #f08a99;
+  --sel: rgba(217, 66, 85, 0.26);
+
+  --table-line: #58616e;
+  --table-head-bg: #262d37;
 
   --md-heading: #f7f9fb;
   --md-strong: #f7f9fb;
   --md-em: #ccd3dc;
   --md-strike: #757d88;
-  --md-link: #ff8fa3;
-  --md-url: #8b939f;
-  --md-list: #ff93a8;
+  --md-link: #f08a99;
+  --md-url: #9aa1ab;
+  --md-list: #ef818f;
   --md-quote: #98a1ad;
   --md-hr: #3a414c;
   --md-meta: #79818c;

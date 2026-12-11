@@ -15,17 +15,10 @@
       <header class="topbar">
         <div class="topbar__lead">
           <span class="brand-mark" id="brandMark" aria-hidden="true"></span>
-          <div class="brand-text">
-            <h1 class="brand-title">Markdown编辑器</h1>
-            <span class="brand-sub">广学五题坊</span>
-          </div>
+          <h1 class="brand-title">Markdown编辑器</h1>
         </div>
         <div class="topbar__actions">
-          <span class="doc-chip" id="docChip" title="当前不提供保存功能，内容仅存在于本次会话">
-            <span class="doc-chip__dot" aria-hidden="true"></span>
-            <span class="doc-chip__text">未命名文档</span>
-          </span>
-          <button class="icon-btn" id="helpBtn" type="button" aria-label="快捷键说明" title="快捷键说明"></button>
+          <button class="icon-btn" id="helpBtn" type="button" aria-label="语法与快捷键说明" title="语法与快捷键"></button>
           <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色" title="切换深浅色"></button>
         </div>
       </header>
@@ -52,7 +45,6 @@
         <section class="pane pane--source" aria-label="Markdown 源码">
           <div class="pane__head">
             <span class="pane__title"><span class="pane__icon" data-icon="file-code"></span>Markdown 源码</span>
-            <span class="pane__meta" id="sourceMeta">0 行</span>
           </div>
           <div class="pane__body">
             <div class="cm-host" id="cmHost"></div>
@@ -64,7 +56,6 @@
         <section class="pane pane--preview" aria-label="HTML 预览">
           <div class="pane__head">
             <span class="pane__title"><span class="pane__icon" data-icon="eye"></span>预览</span>
-            <span class="pane__meta">remark 实时渲染</span>
           </div>
           <div class="pane__body">
             <div class="md-scroll" id="previewScroll">
@@ -76,7 +67,6 @@
         <section class="pane pane--wysiwyg" aria-label="所见即所得">
           <div class="pane__head">
             <span class="pane__title"><span class="pane__icon" data-icon="pen-line"></span>所见即所得</span>
-            <span class="pane__meta">像 Word 一样直接排版</span>
           </div>
           <div class="pane__body">
             <div class="crepe-host" id="crepeHost"></div>
@@ -89,13 +79,9 @@
         <div class="statusbar__left">
           <span class="status-dot" aria-hidden="true"></span>
           <span id="statusMode">纯文本模式</span>
-          <span class="statusbar__sep" aria-hidden="true"></span>
-          <span id="statusHint">左侧写 Markdown，右侧即时预览</span>
         </div>
         <div class="statusbar__right">
           <span id="statusCounts">0 字 · 0 字符 · 1 行</span>
-          <span class="statusbar__sep" aria-hidden="true"></span>
-          <span class="statusbar__stack">remark · CodeMirror 6 · Milkdown Crepe</span>
         </div>
       </footer>
     </div>

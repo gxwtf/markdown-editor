@@ -11,14 +11,20 @@ import { SAMPLE_DOC } from './sample.js';
 const $ = (selector) => document.querySelector(selector);
 
 const HELP_HTML = `
+  <p class="dialog__section">快捷键</p>
   <ul class="shortcut-list">
-    <li><span>加粗</span><span><kbd>Ctrl</kbd> + <kbd>B</kbd></span></li>
-    <li><span>斜体</span><span><kbd>Ctrl</kbd> + <kbd>I</kbd></span></li>
-    <li><span>行内代码</span><span><kbd>Ctrl</kbd> + <kbd>E</kbd></span></li>
-    <li><span>插入链接</span><span><kbd>Ctrl</kbd> + <kbd>K</kbd></span></li>
-    <li><span>标题 1 / 2 / 3</span><span><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>1~3</kbd></span></li>
-    <li><span>撤销 / 重做</span><span><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></span></li>
-    <li><span>查找</span><span><kbd>Ctrl</kbd> + <kbd>F</kbd></span></li>
+    <li><span>加粗 / 斜体 / 删除线</span><span><kbd>Ctrl</kbd>+<kbd>B</kbd> / <kbd>Ctrl</kbd>+<kbd>I</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd></span></li>
+    <li><span>行内代码 / 链接</span><span><kbd>Ctrl</kbd>+<kbd>E</kbd> / <kbd>Ctrl</kbd>+<kbd>K</kbd></span></li>
+    <li><span>标题 1~6 / 正文</span><span><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>1~6</kbd> / <kbd>+0</kbd></span></li>
+    <li><span>撤销 / 重做</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></span></li>
+  </ul>
+  <p class="dialog__section">语法速查</p>
+  <ul class="shortcut-list">
+    <li><span>表格 · 删除线 · 任务列表 · 自动链接 · 脚注</span><span>GitHub 风格</span></li>
+    <li><span>标题锚点</span><span>自动生成，悬停可见 #</span></li>
+    <li><span>emoji</span><span><kbd>:smile:</kbd> <kbd>:book:</kbd></span></li>
+    <li><span>行内公式 / 行间公式</span><span><kbd>$E=mc^2$</kbd> / <kbd>$$ … $$</kbd></span></li>
+    <li><span>视频</span><span>独占一行的 YouTube / Bilibili 链接</span></li>
   </ul>`;
 
 export function mountApp() {
@@ -34,9 +40,7 @@ export function mountApp() {
     cmHost: $('#cmHost'),
     preview: $('#preview'),
     crepeHost: $('#crepeHost'),
-    sourceMeta: $('#sourceMeta'),
     statusMode: $('#statusMode'),
-    statusHint: $('#statusHint'),
     statusCounts: $('#statusCounts'),
   };
 
@@ -70,8 +74,7 @@ export function mountApp() {
 
   els.helpBtn.addEventListener('click', () => {
     openDialog({
-      title: '快捷键',
-      desc: '纯文本模式下的常用操作；所见即所得模式同样支持大多数快捷键。',
+      title: '语法与快捷键',
       content: HELP_HTML,
       confirmText: '知道了',
       cancelText: null,
@@ -82,12 +85,7 @@ export function mountApp() {
   function updateStatus(markdown = currentMarkdown()) {
     const stats = countStats(markdown);
     els.statusCounts.textContent = `${stats.words} 字 · ${stats.chars} 字符 · ${stats.lines} 行`;
-    els.sourceMeta.textContent = `${stats.lines} 行 · ${stats.chars} 字符`;
-    const isText = state.mode === 'text';
-    els.statusMode.textContent = isText ? '纯文本模式' : '所见即所得模式';
-    els.statusHint.textContent = isText
-      ? '左侧写 Markdown，右侧即时预览'
-      : '直接选中文字排版，像 Word 一样';
+    els.statusMode.textContent = state.mode === 'text' ? '纯文本模式' : '所见即所得模式';
   }
 
   function currentMarkdown() {

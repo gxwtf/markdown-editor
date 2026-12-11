@@ -81,13 +81,6 @@ svg {
   height: 26px;
 }
 
-.brand-text {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
 .brand-title {
   margin: 0;
   font-size: 15px;
@@ -97,42 +90,11 @@ svg {
   white-space: nowrap;
 }
 
-.brand-sub {
-  padding-left: 10px;
-  border-left: 1px solid var(--line-strong);
-  font-size: 11.5px;
-  color: var(--muted);
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-
 .topbar__actions {
   display: flex;
   align-items: center;
   gap: 6px;
   flex: 0 0 auto;
-}
-
-.doc-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 26px;
-  margin-right: 6px;
-  padding: 0 10px 0 9px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-3);
-  color: var(--text-2);
-  font-size: 11.5px;
-  font-weight: 550;
-  white-space: nowrap;
-}
-
-.doc-chip__dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--brand-2);
 }
 
 /* ------------------------------------------------------------
@@ -422,13 +384,6 @@ body[data-mode="text"] .pane--wysiwyg {
   height: 14px;
 }
 
-.pane__meta {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .pane__body {
   position: relative;
   min-width: 0;
@@ -521,15 +476,8 @@ body[data-mode="text"] .pane--wysiwyg {
   flex: 0 0 auto;
 }
 
-#statusCounts,
-.statusbar__stack {
+#statusCounts {
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-#statusHint {
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -668,6 +616,18 @@ body[data-mode="text"] .pane--wysiwyg {
 }
 
 /* 快捷键说明表 */
+.dialog__section {
+  margin: 16px 0 6px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.dialog__section:first-child {
+  margin-top: 0;
+}
+
 .shortcut-list {
   display: grid;
   gap: 2px;
@@ -765,16 +725,6 @@ kbd {
 /* ------------------------------------------------------------
    响应式收敛
    ------------------------------------------------------------ */
-@media (max-width: 900px) {
-  .brand-sub {
-    display: none;
-  }
-
-  .statusbar__stack {
-    display: none;
-  }
-}
-
 @media (max-width: 720px) {
   .ribbon {
     gap: 6px;
@@ -807,20 +757,12 @@ kbd {
   .workspace {
     padding: 8px;
   }
-
-  #statusHint {
-    display: none;
-  }
 }
 
 @media (max-width: 480px) {
   .topbar {
     height: 52px;
     padding: 0 12px;
-  }
-
-  .doc-chip {
-    display: none;
   }
 
   #statusMode {

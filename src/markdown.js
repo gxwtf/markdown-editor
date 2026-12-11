@@ -1,14 +1,36 @@
 /**
  * Markdown -> HTML（remark 流水线）
- * 纯文本模式的预览完全走这条链路：remark-parse + GFM + highlight + sanitize
+ *
+ * 支持：GitHub 风格（表格 / 删除线 / 任务列表 / 自动链接 / 脚注）、
+ *      标题锚点、emoji 短代码、LaTeX 数学公式、视频链接嵌入。
  */
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
+import remarkGemoji from 'remark-gemoji';
+import remarkMath from 'remark-math';
 import remarkRehype from 'remark-rehype';
 import rehypeHighlight from 'rehype-highlight';
+import rehypeSlug from 'rehype-slug';
+import rehypeKatex from 'rehype-katex';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import rehypeStringify from 'rehype-stringify';
+import { mdVideoHandler, remarkVideo } from './markdown/video.js';
+
+const CLASS_ATTR = [
+  'className',
+  /^hljs/,
+  /^language-/,
+  /^katex/,
+  /^math/,
+  'heading-anchor',
+  'heading-anchor__mark',
+  'task-list-item',
+  'contains-task-list',
+  'footnotes',
+  'md-video',
+  'md-video-embed',
+];
 
 const schema = {
   ...defaultSchema,
@@ -25,25 +47,114 @@ const schema = {
     'figure',
     'figcaption',
     'section',
+    'iframe',
+    'video',
+    'source',
   ],
   attributes: {
     ...defaultSchema.attributes,
-    // 允许语法高亮、任务列表、表格对齐用到的 class 与属性
-    '*': [...(defaultSchema.attributes?.['*'] || []), 'className'],
-    a: [...(defaultSchema.attributes?.a || []), 'target', 'rel'],
+    // id/class 需要保留：标题锚点、脚注、语法高亮、KaTeX 都靠它们
+    '*': [
+      ...(defaultSchema.attributes?.['*'] || []),
+      CLASS_ATTR,
+      'id',
+      'role',
+      'aria-describedby',
+      'aria-hidden',
+      'aria-label',
+      'data-footnote-ref',
+      'data-footnote-backref',
+      'data-footnote-backref-idx',
+      'data-footnotes',
+      'dataFootnoteRef',
+      'dataFootnoteBackref',
+      'dataFootnotes',
+      'ariaDescribedBy',
+    ],
+    a: [
+      ['className', 'heading-anchor', 'heading-anchor__mark', 'data-footnote-backref'],
+      'href',
+      'title',
+      'target',
+      'rel',
+      'id',
+      'aria-label',
+      'ariaDescribedBy',
+      'dataFootnoteRef',
+      'dataFootnoteBackref',
+    ],
     img: [...(defaultSchema.attributes?.img || []), 'loading', 'width', 'height'],
     input: [['type', 'checkbox'], 'checked', 'disabled'],
-    th: [...(defaultSchema.attributes?.th || []), 'align'],
+    th: [...(defaultSchema.attributes?.th || []), 'align', 'scope'],
     td: [...(defaultSchema.attributes?.td || []), 'align'],
+    // KaTeX 依赖内联 style 定位公式
+    span: [...(defaultSchema.attributes?.span || []), 'style', 'aria-hidden'],
+    iframe: [
+      'src',
+      'title',
+      'className',
+      'allow',
+      'allowFullScreen',
+      'allowfullscreen',
+      'frameBorder',
+      'loading',
+      'referrerPolicy',
+      'referrerpolicy',
+      'width',
+      'height',
+    ],
+    video: ['src', 'controls', 'playsInline', 'playsinline', 'preload', 'poster', 'width', 'height', 'className'],
+    source: ['src', 'type'],
   },
 };
 
+/**
+ * 给 h1~h6 追加锚点链接（href 直接取自标题 id，保证点得动）。
+ * 自己写是因为 rehype-autolink-headings 生成的 href 与 rehype-slug 的 id 前缀不一致。
+ */
+function rehypeHeadingAnchors() {
+  const walk = (node, fn) => {
+    if (!node || typeof node !== 'object') return;
+    fn(node);
+    if (Array.isArray(node.children)) node.children.forEach((child) => walk(child, fn));
+  };
+
+  return (tree) => {
+    walk(tree, (node) => {
+      if (node.type !== 'element' || !/^h[1-6]$/.test(node.tagName)) return;
+      const id = node.properties?.id;
+      if (!id || !Array.isArray(node.children)) return;
+      const classes = node.properties?.className;
+      if (Array.isArray(classes) && classes.includes('sr-only')) return;
+      node.children.push({
+        type: 'element',
+        tagName: 'a',
+        properties: { className: ['heading-anchor'], href: `#${id}`, ariaHidden: 'true', tabIndex: -1 },
+        children: [
+          {
+            type: 'element',
+            tagName: 'span',
+            properties: { className: ['heading-anchor__mark'] },
+            children: [{ type: 'text', value: '#' }],
+          },
+        ],
+      });
+    });
+  };
+}
+
 const processor = unified()
   .use(remarkParse)
-  .use(remarkGfm)
-  .use(remarkRehype)
+  .use(remarkGfm, { singleTilde: true })
+  .use(remarkGemoji)
+  .use(remarkMath)
+  .use(remarkVideo)
+  .use(remarkRehype, { handlers: { mdVideo: mdVideoHandler } })
   .use(rehypeHighlight, { detect: false, ignoreMissing: true })
-  .use(rehypeSanitize, schema)
+  .use(rehypeKatex, { throwOnError: false, strict: false })
+  .use(rehypeSlug)
+  .use(rehypeHeadingAnchors)
+  .use(rehypeSanitize, { ...schema, clobberPrefix: '' })
   .use(rehypeStringify);
 
 const escapeHtml = (value) =>

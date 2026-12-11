@@ -181,15 +181,20 @@
 
 .md-body th,
 .md-body td {
-  padding: 7px 12px;
-  border: 1px solid var(--line-strong);
+  padding: 8px 13px;
+  border: 1px solid var(--table-line);
   text-align: left;
 }
 
-.md-body th {
-  background: var(--surface-2);
+.md-body thead th {
+  background: var(--table-head-bg);
   color: var(--text-strong);
-  font-weight: 600;
+  font-weight: 650;
+  border-bottom-width: 2px;
+}
+
+.md-body tbody tr:nth-child(even) {
+  background: var(--surface-2);
 }
 
 .md-body img {
@@ -232,6 +237,82 @@
   border-top: 1px solid var(--line);
   font-size: 0.9em;
   color: var(--text-2);
+}
+
+.md-body .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.md-body .footnotes ol {
+  padding-left: 1.2em;
+}
+
+.md-body .data-footnote-backref {
+  color: var(--brand);
+  text-decoration: none;
+  border-bottom: 0;
+}
+
+/* 标题锚点 */
+.md-body .heading-anchor {
+  margin-left: 0.3em;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.78em;
+  text-decoration: none;
+  border-bottom: 0;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.md-body h1:hover .heading-anchor,
+.md-body h2:hover .heading-anchor,
+.md-body h3:hover .heading-anchor,
+.md-body h4:hover .heading-anchor,
+.md-body h5:hover .heading-anchor,
+.md-body h6:hover .heading-anchor {
+  opacity: 1;
+}
+
+.md-body .heading-anchor:hover {
+  color: var(--brand);
+}
+
+/* 视频嵌入 */
+.md-body .md-video-embed,
+.md-body video.md-video {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 1.1em 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #000;
+  aspect-ratio: 16 / 9;
+}
+
+.md-body video.md-video {
+  aspect-ratio: auto;
+}
+
+/* LaTeX（KaTeX） */
+.md-body .katex {
+  font-size: 1.04em;
+}
+
+.md-body .katex-display {
+  margin: 1.1em 0;
+  padding: 0.2em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 /* 代码高亮（highlight.js 类名） */
@@ -513,8 +594,30 @@
 
 .milkdown .ProseMirror table {
   border-radius: 10px;
+  border-collapse: collapse;
+}
+
+.milkdown .ProseMirror th,
+.milkdown .ProseMirror td {
+  border: 1px solid var(--table-line);
 }
 
 .milkdown .ProseMirror th {
-  background: var(--surface-2);
+  background: var(--table-head-bg);
+  color: var(--text-strong);
+}
+
+/* 所见即所得里的视频节点 */
+.milkdown .ProseMirror .md-video-node {
+  margin: 1em 0;
+}
+
+.milkdown .ProseMirror .md-video-node iframe,
+.milkdown .ProseMirror .md-video-node video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #000;
 }

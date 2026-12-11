@@ -7,8 +7,13 @@
  */
 import { Crepe } from '@milkdown/crepe';
 import { editorViewCtx } from '@milkdown/kit/core';
+import { $remark } from '@milkdown/kit/utils';
 import { undo as pmUndo, redo as pmRedo } from '@milkdown/kit/prose/history';
+import remarkGemoji from 'remark-gemoji';
 import { CODE_LANGUAGES } from './languages.js';
+import { videoPlugins } from './video-node.js';
+
+const gemojiRemark = $remark('gemojiRemark', () => remarkGemoji);
 
 function readFormat(state) {
   const { $from, empty, from, to } = state.selection;
@@ -63,6 +68,9 @@ const COMMAND_NAMES = {
   h1: 'WrapInHeading',
   h2: 'WrapInHeading',
   h3: 'WrapInHeading',
+  h4: 'WrapInHeading',
+  h5: 'WrapInHeading',
+  h6: 'WrapInHeading',
   paragraph: 'TurnIntoText',
   hr: 'InsertHr',
   table: 'InsertTable',
@@ -78,6 +86,10 @@ export async function createWysiwyg({ host, value = '', onChange, onFormat }) {
       [Crepe.Feature.Placeholder]: { text: '开始输入，或选中文字后用功能区排版……' },
     },
   });
+
+  // 追加 remark 插件：emoji 短代码、视频链接
+  crepe.editor.use(gemojiRemark);
+  videoPlugins.forEach((plugin) => crepe.editor.use(plugin));
 
   await crepe.create();
 
@@ -137,6 +149,9 @@ export async function createWysiwyg({ host, value = '', onChange, onFormat }) {
       case 'h1':
       case 'h2':
       case 'h3':
+      case 'h4':
+      case 'h5':
+      case 'h6':
         invoke(COMMAND_NAMES[command], Number(command[1]));
         break;
       case 'paragraph':
@@ -188,7 +203,9 @@ export async function createWysiwyg({ host, value = '', onChange, onFormat }) {
 
   return {
     editor,
-    getMarkdown: () => crepe.getMarkdown(),
+    // Milkdown 序列化会把独立成行的 URL 里的 . 和 : 转义（https\://…），这里还原成可读形式
+    getMarkdown: () =>
+      crepe.getMarkdown().replace(/^(https?\\?:\\?\/\\?\/\S+)$/gm, (line) => line.replace(/\\([.:/?#&=])/g, '$1')),
     setMarkdown(markdown) {
       crepe.setMarkdown(markdown);
       scheduleFormat();
