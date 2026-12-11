@@ -1,0 +1,130 @@
+/* ============================================================
+   设计令牌 —— 参考 gxwtf.cn（广学五题坊）的配色、字体与圆角
+   亮色：白底 + 细线 + 深绯红强调色
+   暗色：near-black 面板 + 暖白文字
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* 字体：与站点一致的系统中文栈 */
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo,
+    Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* 圆角 */
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* 亮色面板 */
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #fafbfc;
+  --surface-3: #f1f2f5;
+  --text: #1f2329;
+  --text-strong: #101319;
+  --text-2: #5c636e;
+  --muted: #68707a;
+  --line: #e9eaee;
+  --line-strong: #dee0e5;
+  --hover: #f1f2f4;
+  --active-bg: #f8eef0;
+
+  /* 品牌色：站点 .cs-primary 的深绯红 */
+  --brand: #a31f34;
+  --brand-hover: #8c1a2c;
+  --brand-2: #ff2d55;
+  --brand-soft: #fdf2f4;
+  --brand-line: #eed6db;
+  --on-brand: #ffffff;
+  --focus: rgba(163, 31, 52, 0.3);
+
+  --shadow-1: 0 1px 2px rgba(16, 19, 25, 0.05), 0 1px 1px rgba(16, 19, 25, 0.03);
+  --shadow-2: 0 18px 40px -18px rgba(16, 19, 25, 0.28), 0 2px 6px rgba(16, 19, 25, 0.05);
+
+  /* 代码 */
+  --code-bg: #f7f8fa;
+  --md-code-bg: #f2f3f6;
+  --md-code: #9c1636;
+  --sel: rgba(163, 31, 52, 0.14);
+
+  /* Markdown 语法着色（CodeMirror） */
+  --md-heading: #101319;
+  --md-strong: #101319;
+  --md-em: #3f4650;
+  --md-strike: #949aa3;
+  --md-link: #a31f34;
+  --md-url: #7b838e;
+  --md-list: #b0303f;
+  --md-quote: #6d737c;
+  --md-hr: #d7d9df;
+  --md-meta: #9aa0a9;
+  --md-tag: #0b7a5b;
+
+  /* 代码高亮 */
+  --hl-keyword: #a3153a;
+  --hl-string: #0b7a5b;
+  --hl-number: #b45309;
+  --hl-comment: #8b939f;
+  --hl-function: #1d4ed8;
+  --hl-type: #7c3aed;
+  --hl-attr: #0e7490;
+  --hl-builtin: #b45309;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0f1115;
+  --surface: #171a1f;
+  --surface-2: #1d2127;
+  --surface-3: #232830;
+  --text: #e8eaed;
+  --text-strong: #f7f9fb;
+  --text-2: #b9c0cb;
+  --muted: #8b939f;
+  --line: #262b33;
+  --line-strong: #343b46;
+  --hover: #21262e;
+  --active-bg: #33232a;
+
+  --brand: #ff6b84;
+  --brand-hover: #ff8298;
+  --brand-2: #ff2d55;
+  --brand-soft: #2a1c23;
+  --brand-line: #4a2c36;
+  --on-brand: #1a0a10;
+  --focus: rgba(255, 107, 132, 0.35);
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-2: 0 22px 48px -22px rgba(0, 0, 0, 0.85), 0 2px 8px rgba(0, 0, 0, 0.4);
+
+  --code-bg: #12151a;
+  --md-code-bg: #232830;
+  --md-code: #ff93a8;
+  --sel: rgba(255, 107, 132, 0.24);
+
+  --md-heading: #f7f9fb;
+  --md-strong: #f7f9fb;
+  --md-em: #ccd3dc;
+  --md-strike: #757d88;
+  --md-link: #ff8fa3;
+  --md-url: #8b939f;
+  --md-list: #ff93a8;
+  --md-quote: #98a1ad;
+  --md-hr: #3a414c;
+  --md-meta: #79818c;
+  --md-tag: #5dd6ae;
+
+  --hl-keyword: #ff8fa3;
+  --hl-string: #7ee787;
+  --hl-number: #ffb86b;
+  --hl-comment: #79818c;
+  --hl-function: #79b8ff;
+  --hl-type: #c9a0ff;
+  --hl-attr: #67e8f9;
+  --hl-builtin: #ffb86b;
+}

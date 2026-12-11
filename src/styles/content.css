@@ -1,0 +1,520 @@
+/* ============================================================
+   正文渲染：预览区排版 / CodeMirror 主题 / Milkdown Crepe 覆写
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   一、预览区（remark 渲染结果）
+   ------------------------------------------------------------ */
+.md-scroll {
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.md-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.md-scroll::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 8px;
+  background: var(--line-strong);
+  background-clip: content-box;
+}
+
+.md-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+  background-clip: content-box;
+}
+
+.md-body {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 30px 34px 160px;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.78;
+  overflow-wrap: break-word;
+}
+
+.md-body > :first-child {
+  margin-top: 0;
+}
+
+.md-body h1,
+.md-body h2,
+.md-body h3,
+.md-body h4,
+.md-body h5,
+.md-body h6 {
+  margin: 1.5em 0 0.6em;
+  color: var(--text-strong);
+  font-weight: 650;
+  line-height: 1.32;
+  letter-spacing: -0.012em;
+}
+
+.md-body h1 {
+  padding-bottom: 0.32em;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.82em;
+  letter-spacing: -0.024em;
+}
+
+.md-body h2 {
+  padding-bottom: 0.26em;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.42em;
+}
+
+.md-body h3 {
+  font-size: 1.19em;
+}
+
+.md-body h4 {
+  font-size: 1.05em;
+}
+
+.md-body h5,
+.md-body h6 {
+  font-size: 0.98em;
+  color: var(--text-2);
+}
+
+.md-body p {
+  margin: 0 0 1em;
+}
+
+.md-body a {
+  color: var(--brand);
+  text-decoration: none;
+  border-bottom: 1px solid var(--brand-line);
+  transition: border-bottom-color 0.16s ease;
+}
+
+.md-body a:hover {
+  border-bottom-color: currentColor;
+}
+
+.md-body strong {
+  color: var(--text-strong);
+  font-weight: 650;
+}
+
+.md-body em {
+  font-style: italic;
+}
+
+.md-body del {
+  color: var(--muted);
+}
+
+.md-body ul,
+.md-body ol {
+  margin: 0 0 1em;
+  padding-left: 1.45em;
+}
+
+.md-body li {
+  margin: 0.3em 0;
+}
+
+.md-body li::marker {
+  color: var(--brand);
+}
+
+.md-body li > p {
+  margin: 0.3em 0;
+}
+
+.md-body blockquote {
+  margin: 1.2em 0;
+  padding: 0.35em 0 0.35em 1em;
+  border-left: 3px solid var(--brand-line);
+  border-radius: 0 8px 8px 0;
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.md-body blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.md-body code {
+  padding: 0.16em 0.38em;
+  border-radius: 5px;
+  background: var(--md-code-bg);
+  color: var(--md-code);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.md-body pre {
+  margin: 1.1em 0;
+  padding: 14px 16px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--code-bg);
+  scrollbar-width: thin;
+}
+
+.md-body pre code {
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font-size: 12.8px;
+  line-height: 1.7;
+}
+
+.md-body table {
+  display: block;
+  width: 100%;
+  margin: 1.15em 0;
+  overflow: auto;
+  border-collapse: collapse;
+  font-size: 0.94em;
+}
+
+.md-body th,
+.md-body td {
+  padding: 7px 12px;
+  border: 1px solid var(--line-strong);
+  text-align: left;
+}
+
+.md-body th {
+  background: var(--surface-2);
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.md-body img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+.md-body hr {
+  margin: 2.1em 0;
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.md-body input[type="checkbox"] {
+  margin-right: 0.5em;
+  accent-color: var(--brand);
+  vertical-align: 1px;
+}
+
+.md-body ul.contains-task-list {
+  padding-left: 1.1em;
+}
+
+.md-body li.task-list-item {
+  list-style: none;
+}
+
+.md-body .render-error {
+  padding: 10px 12px;
+  border-left: 3px solid #e5484d;
+  border-radius: 0 8px 8px 0;
+  background: rgba(229, 72, 77, 0.08);
+  color: #e5484d;
+  font-size: 13px;
+}
+
+.md-body .footnotes {
+  margin-top: 2.4em;
+  padding-top: 1em;
+  border-top: 1px solid var(--line);
+  font-size: 0.9em;
+  color: var(--text-2);
+}
+
+/* 代码高亮（highlight.js 类名） */
+.md-body .hljs-comment,
+.md-body .hljs-quote {
+  color: var(--hl-comment);
+  font-style: italic;
+}
+
+.md-body .hljs-keyword,
+.md-body .hljs-selector-tag,
+.md-body .hljs-literal,
+.md-body .hljs-doctag {
+  color: var(--hl-keyword);
+}
+
+.md-body .hljs-string,
+.md-body .hljs-regexp,
+.md-body .hljs-addition {
+  color: var(--hl-string);
+}
+
+.md-body .hljs-number,
+.md-body .hljs-symbol,
+.md-body .hljs-bullet {
+  color: var(--hl-number);
+}
+
+.md-body .hljs-title,
+.md-body .hljs-title.function_,
+.md-body .hljs-section {
+  color: var(--hl-function);
+}
+
+.md-body .hljs-type,
+.md-body .hljs-class .hljs-title,
+.md-body .hljs-built_in {
+  color: var(--hl-type);
+}
+
+.md-body .hljs-attr,
+.md-body .hljs-attribute,
+.md-body .hljs-variable,
+.md-body .hljs-template-variable,
+.md-body .hljs-property {
+  color: var(--hl-attr);
+}
+
+.md-body .hljs-meta {
+  color: var(--hl-comment);
+}
+
+.md-body .hljs-emphasis {
+  font-style: italic;
+}
+
+.md-body .hljs-strong {
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------
+   二、纯文本编辑器（CodeMirror 6）
+   ------------------------------------------------------------ */
+.cm-host {
+  height: 100%;
+  min-height: 0;
+}
+
+.cm-editor {
+  height: 100%;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13.2px;
+}
+
+.cm-editor.cm-focused {
+  outline: none;
+}
+
+.cm-scroller {
+  overflow: auto;
+  padding-bottom: 45vh;
+  line-height: 1.78;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.cm-scroller::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.cm-scroller::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 8px;
+  background: var(--line-strong);
+  background-clip: content-box;
+}
+
+.cm-content {
+  padding: 18px 0 0;
+  caret-color: var(--brand);
+}
+
+.cm-line {
+  padding: 0 22px 0 14px;
+}
+
+.cm-gutters {
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--md-meta);
+}
+
+.cm-lineNumbers .cm-gutterElement {
+  min-width: 38px;
+  padding: 0 10px 0 14px;
+  font-size: 11.5px;
+}
+
+.cm-activeLineGutter {
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.cm-activeLine {
+  background: var(--surface-2);
+}
+
+.cm-selectionBackground,
+.cm-content ::selection {
+  background: var(--sel) !important;
+}
+
+.cm-focused .cm-selectionBackground {
+  background: var(--sel) !important;
+}
+
+.cm-cursor,
+.cm-dropCursor {
+  border-left: 2px solid var(--brand) !important;
+}
+
+.cm-placeholder {
+  color: var(--muted);
+  font-style: normal;
+}
+
+.cm-panels {
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+}
+
+.cm-panel input {
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+}
+
+.cm-searchMatch {
+  border-radius: 3px;
+  background: var(--brand-soft);
+  outline: 1px solid var(--brand-line);
+}
+
+/* ------------------------------------------------------------
+   三、所见即所得（Milkdown Crepe）：把主题变量换成 gxwtf 令牌
+   ------------------------------------------------------------ */
+.crepe-host {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  background: var(--surface);
+  scrollbar-width: thin;
+}
+
+.crepe-host::-webkit-scrollbar {
+  width: 10px;
+}
+
+.crepe-host::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 8px;
+  background: var(--line-strong);
+  background-clip: content-box;
+}
+
+.milkdown {
+  --crepe-color-background: var(--surface);
+  --crepe-color-on-background: var(--text);
+  --crepe-color-surface: var(--surface-2);
+  --crepe-color-surface-low: var(--surface-3);
+  --crepe-color-on-surface: var(--text);
+  --crepe-color-on-surface-variant: var(--text-2);
+  --crepe-color-outline: var(--line-strong);
+  --crepe-color-primary: var(--brand);
+  --crepe-color-secondary: var(--line-strong);
+  --crepe-color-on-secondary: var(--text);
+  --crepe-color-inverse: var(--text-strong);
+  --crepe-color-on-inverse: var(--surface);
+  --crepe-color-inline-code: var(--md-code);
+  --crepe-color-error: #e5484d;
+  --crepe-color-hover: var(--hover);
+  --crepe-color-selected: var(--active-bg);
+  --crepe-color-inline-area: var(--surface-3);
+  --crepe-font-title: var(--font-ui);
+  --crepe-font-default: var(--font-ui);
+  --crepe-font-code: var(--font-mono);
+  --crepe-base-font-size: 15px;
+  --crepe-shadow-1: var(--shadow-1);
+  --crepe-shadow-2: var(--shadow-2);
+  background: transparent !important;
+}
+
+.milkdown .ProseMirror {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 34px 34px 160px;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.78;
+}
+
+.milkdown .ProseMirror:focus {
+  outline: none;
+}
+
+.milkdown .ProseMirror h1,
+.milkdown .ProseMirror h2,
+.milkdown .ProseMirror h3,
+.milkdown .ProseMirror h4 {
+  color: var(--text-strong);
+  font-family: var(--font-ui);
+  font-weight: 650;
+  letter-spacing: -0.012em;
+}
+
+.milkdown .ProseMirror a {
+  color: var(--brand);
+}
+
+.milkdown .ProseMirror code {
+  padding: 0.16em 0.38em;
+  border-radius: 5px;
+  background: var(--md-code-bg);
+  color: var(--md-code);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.milkdown .ProseMirror blockquote {
+  border-left: 3px solid var(--brand-line);
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.milkdown .ProseMirror blockquote::before {
+  color: var(--brand-line);
+}
+
+.milkdown .ProseMirror hr {
+  border-color: var(--line-strong);
+}
+
+.milkdown .ProseMirror li::marker {
+  color: var(--brand);
+}
+
+.milkdown .ProseMirror img {
+  border-radius: 8px;
+  max-width: 100%;
+}
+
+.milkdown .ProseMirror table {
+  border-radius: 10px;
+}
+
+.milkdown .ProseMirror th {
+  background: var(--surface-2);
+}

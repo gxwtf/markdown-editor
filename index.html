@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Markdown编辑器 · 广学五题坊</title>
+    <meta name="description" content="广学五题坊 Markdown 编辑器：纯文本（语法高亮）+ 预览，以及像 Word 一样的所见即所得两种编辑模式。" />
+    <link rel="icon" href="./icons/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/app.css" />
+  </head>
+  <body data-mode="text">
+    <div class="app" id="app">
+      <!-- 第一行：品牌 -->
+      <header class="topbar">
+        <div class="topbar__lead">
+          <span class="brand-mark" id="brandMark" aria-hidden="true"></span>
+          <div class="brand-text">
+            <h1 class="brand-title">Markdown编辑器</h1>
+            <span class="brand-sub">广学五题坊</span>
+          </div>
+        </div>
+        <div class="topbar__actions">
+          <span class="doc-chip" id="docChip" title="当前不提供保存功能，内容仅存在于本次会话">
+            <span class="doc-chip__dot" aria-hidden="true"></span>
+            <span class="doc-chip__text">未命名文档</span>
+          </span>
+          <button class="icon-btn" id="helpBtn" type="button" aria-label="快捷键说明" title="快捷键说明"></button>
+          <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色" title="切换深浅色"></button>
+        </div>
+      </header>
+
+      <!-- 第二行：Word 式功能区 + 最右侧模式切换 -->
+      <div class="ribbon" role="toolbar" aria-label="格式功能区">
+        <div class="ribbon__strip" id="ribbonStrip"></div>
+        <div class="ribbon__modes" role="group" aria-label="编辑模式">
+          <div class="segmented" id="modeSwitch" role="tablist">
+            <button class="segmented__btn" type="button" role="tab" data-mode="text" aria-selected="true">
+              <span class="segmented__icon" data-icon="file-code"></span>
+              <span class="segmented__label">纯文本</span>
+            </button>
+            <button class="segmented__btn" type="button" role="tab" data-mode="wysiwyg" aria-selected="false">
+              <span class="segmented__icon" data-icon="pen-line"></span>
+              <span class="segmented__label">所见即所得</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 工作区 -->
+      <main class="workspace" id="workspace">
+        <section class="pane pane--source" aria-label="Markdown 源码">
+          <div class="pane__head">
+            <span class="pane__title"><span class="pane__icon" data-icon="file-code"></span>Markdown 源码</span>
+            <span class="pane__meta" id="sourceMeta">0 行</span>
+          </div>
+          <div class="pane__body">
+            <div class="cm-host" id="cmHost"></div>
+          </div>
+        </section>
+
+        <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="拖动调整分屏比例" tabindex="0"></div>
+
+        <section class="pane pane--preview" aria-label="HTML 预览">
+          <div class="pane__head">
+            <span class="pane__title"><span class="pane__icon" data-icon="eye"></span>预览</span>
+            <span class="pane__meta">remark 实时渲染</span>
+          </div>
+          <div class="pane__body">
+            <div class="md-scroll" id="previewScroll">
+              <article class="md-body" id="preview"></article>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane pane--wysiwyg" aria-label="所见即所得">
+          <div class="pane__head">
+            <span class="pane__title"><span class="pane__icon" data-icon="pen-line"></span>所见即所得</span>
+            <span class="pane__meta">像 Word 一样直接排版</span>
+          </div>
+          <div class="pane__body">
+            <div class="crepe-host" id="crepeHost"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- 状态栏 -->
+      <footer class="statusbar">
+        <div class="statusbar__left">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusMode">纯文本模式</span>
+          <span class="statusbar__sep" aria-hidden="true"></span>
+          <span id="statusHint">左侧写 Markdown，右侧即时预览</span>
+        </div>
+        <div class="statusbar__right">
+          <span id="statusCounts">0 字 · 0 字符 · 1 行</span>
+          <span class="statusbar__sep" aria-hidden="true"></span>
+          <span class="statusbar__stack">remark · CodeMirror 6 · Milkdown Crepe</span>
+        </div>
+      </footer>
+    </div>
+
+    <script src="./assets/app.js"></script>
+  </body>
+</html>

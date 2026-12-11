@@ -1,0 +1,201 @@
+/**
+ * 所见即所得编辑器：Milkdown Crepe
+ * 提供与纯文本模式一致的 exec/getFormat 接口，方便功能区复用同一套命令。
+ *
+ * 注意：Crepe 自带的 bundle 与 @milkdown/preset-* 独立包里的命令 key 是不同实例，
+ * 用 key 对象去 ctx.get() 会抛 “Context not found”，所以这里按命令名调用。
+ */
+import { Crepe } from '@milkdown/crepe';
+import { editorViewCtx } from '@milkdown/kit/core';
+import { undo as pmUndo, redo as pmRedo } from '@milkdown/kit/prose/history';
+import { CODE_LANGUAGES } from './languages.js';
+
+function readFormat(state) {
+  const { $from, empty, from, to } = state.selection;
+  const marks = state.storedMarks || $from.marks() || [];
+  const hasMark = (name) => marks.some((mark) => mark.type.name === name);
+
+  let heading = 0;
+  let quote = false;
+  let ul = false;
+  let ol = false;
+  let task = false;
+
+  for (let depth = $from.depth; depth > 0; depth -= 1) {
+    const node = $from.node(depth);
+    const name = node.type.name;
+    if (name === 'heading') heading = node.attrs.level || 0;
+    if (name === 'blockquote') quote = true;
+    if (name === 'bullet_list') ul = true;
+    if (name === 'ordered_list') ol = true;
+    if (name === 'list_item' && node.attrs.checked !== null && node.attrs.checked !== undefined) task = true;
+  }
+
+  const linkMark = state.schema.marks.link;
+  const linkSelected = !empty && linkMark ? state.doc.rangeHasMark(from, to, linkMark) : false;
+
+  return {
+    bold: hasMark('strong'),
+    italic: hasMark('emphasis'),
+    strike: hasMark('strike_through') || hasMark('strikethrough'),
+    code: hasMark('inlineCode') || hasMark('inline_code'),
+    heading,
+    quote,
+    ul,
+    ol,
+    task,
+    link: hasMark('link') || linkSelected,
+  };
+}
+
+/** 把 Markdown 命令名映射到 Crepe 运行时注册的命令 */
+const COMMAND_NAMES = {
+  bold: 'ToggleStrong',
+  italic: 'ToggleEmphasis',
+  strike: 'ToggleStrikeThrough',
+  'inline-code': 'ToggleInlineCode',
+  link: 'ToggleLink',
+  image: 'InsertImage',
+  'bullet-list': 'ToggleBulletList',
+  'ordered-list': 'ToggleOrderedList',
+  task: 'ToggleTaskChecked',
+  quote: 'ToggleBlockquote',
+  h1: 'WrapInHeading',
+  h2: 'WrapInHeading',
+  h3: 'WrapInHeading',
+  paragraph: 'TurnIntoText',
+  hr: 'InsertHr',
+  table: 'InsertTable',
+  'code-block': 'CreateCodeBlock',
+};
+
+export async function createWysiwyg({ host, value = '', onChange, onFormat }) {
+  const crepe = new Crepe({
+    root: host,
+    defaultValue: value,
+    featureConfigs: {
+      [Crepe.Feature.CodeMirror]: { languages: CODE_LANGUAGES },
+      [Crepe.Feature.Placeholder]: { text: '开始输入，或选中文字后用功能区排版……' },
+    },
+  });
+
+  await crepe.create();
+
+  const editor = crepe.editor;
+  const getView = () => editor.ctx.get(editorViewCtx);
+
+  const invoke = (name, payload) =>
+    editor.action((ctx) => {
+      const commands = ctx.get('commands');
+      return commands.call(name, payload);
+    });
+
+  // 内容变化 → 同步给外层（状态栏、模式切换）
+  crepe.on((listener) => {
+    listener.markdownUpdated((_ctx, markdown) => {
+      onChange?.(markdown);
+      scheduleFormat();
+    });
+  });
+
+  // 选区变化 → 更新功能区按钮的按下状态
+  let rafId = 0;
+  function scheduleFormat() {
+    if (rafId) return;
+    rafId = window.requestAnimationFrame(() => {
+      rafId = 0;
+      try {
+        onFormat?.(readFormat(getView().state));
+      } catch {
+        /* 编辑器尚未就绪 */
+      }
+    });
+  }
+
+  const view = getView();
+  ['input', 'keyup', 'mouseup', 'focus', 'click'].forEach((type) => {
+    view.dom.addEventListener(type, scheduleFormat);
+  });
+  document.addEventListener('selectionchange', () => {
+    try {
+      if (getView().hasFocus()) scheduleFormat();
+    } catch {
+      /* ignore */
+    }
+  });
+
+  function exec(command, payload = {}) {
+    switch (command) {
+      case 'undo':
+      case 'redo': {
+        editor.action((ctx) => {
+          const v = ctx.get(editorViewCtx);
+          (command === 'undo' ? pmUndo : pmRedo)(v.state, v.dispatch, v);
+        });
+        break;
+      }
+      case 'h1':
+      case 'h2':
+      case 'h3':
+        invoke(COMMAND_NAMES[command], Number(command[1]));
+        break;
+      case 'paragraph':
+        invoke(COMMAND_NAMES.paragraph);
+        break;
+      case 'table':
+        invoke(COMMAND_NAMES.table, { row: 3, col: 3 });
+        break;
+      case 'link':
+        invoke(COMMAND_NAMES.link, { href: payload.href || 'https://gxwtf.cn' });
+        break;
+      case 'image':
+        invoke(COMMAND_NAMES.image, { src: payload.href || '', alt: payload.alt || '' });
+        break;
+      case 'task-list':
+        invoke(COMMAND_NAMES['bullet-list']);
+        invoke(COMMAND_NAMES.task);
+        break;
+      case 'clear-format': {
+        editor.action((ctx) => {
+          const v = ctx.get(editorViewCtx);
+          const { state } = v;
+          const { from, to, empty, $from } = state.selection;
+          let tr = state.tr;
+          if (!empty) {
+            for (const mark of Object.values(state.schema.marks)) {
+              tr = tr.removeMark(from, to, mark);
+            }
+          }
+          if ($from.parent.type.name === 'heading') {
+            const paragraph = state.schema.nodes.paragraph;
+            if (paragraph) {
+              tr = tr.setBlockType($from.before($from.depth), $from.after($from.depth), paragraph);
+            }
+          }
+          if (tr.docChanged) v.dispatch(tr.scrollIntoView());
+        });
+        break;
+      }
+      default: {
+        const name = COMMAND_NAMES[command];
+        if (!name) return false;
+        invoke(name);
+      }
+    }
+    scheduleFormat();
+    return true;
+  }
+
+  return {
+    editor,
+    getMarkdown: () => crepe.getMarkdown(),
+    setMarkdown(markdown) {
+      crepe.setMarkdown(markdown);
+      scheduleFormat();
+    },
+    exec,
+    getFormat: () => readFormat(getView().state),
+    focus: () => getView().focus(),
+    destroy: () => crepe.destroy(),
+  };
+}
