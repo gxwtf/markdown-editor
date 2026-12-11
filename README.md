@@ -30,7 +30,7 @@ npm run serve        # http://127.0.0.1:4173/
 | GitHub 风格（表格 / 删除线 / 任务列表 / 自动链接 / 脚注） | ✅ remark-gfm | ✅ Milkdown GFM |
 | 标题锚点（h1~h6，悬停出现 #） | ✅ rehype-slug + 自写锚点插件 | ✅ 标题自带 id |
 | emoji 短代码 `:smile:` | ✅ remark-gemoji | ✅ 同一插件 |
-| LaTeX：`$行内$` / `$$行间$$` | ✅ remark-math + rehype-katex | ✅ Crepe Latex |
+| LaTeX：`$行内$` / `$$行间$$` | ✅ remark-math + rehype-katex | ✅ 行内用 Crepe；行间是自写的数学块节点（KaTeX 渲染，双击可改源码） |
 | 视频：独占一行的 YouTube / Bilibili 链接 → 播放器 | ✅ 自写 remark 插件 | ✅ 自写 ProseMirror 节点 |
 | 标题 1~6 / 正文 | ✅ | ✅ |
 
@@ -69,6 +69,7 @@ src/markdown/video.js       视频链接识别与 mdVideo 节点
 src/editor/text.js          CodeMirror 6 编辑器与 Markdown 命令
 src/editor/wysiwyg.js       Milkdown Crepe 编辑器与命令映射
 src/editor/video-node.js    所见即所得里的视频节点（$node + $view + $remark）
+src/editor/math-node.js     所见即所得里的行间公式节点（KaTeX 渲染 + 双击编辑）
 src/editor/languages.js     代码块可选语言
 src/dialog.js               输入弹窗 / 语法面板 / 轻提示
 src/theme.js                深浅色（跟随系统 + 手动切换）
@@ -114,8 +115,10 @@ _temp/                      临时文件（gitignore）
 - **功能区一套命令、两种实现**：`src/ribbon.js` 只发命令 id（`bold`/`h2`/`table`…），`src/editor/text.js` 用文本操作实现，`src/editor/wysiwyg.js` 映射到 Milkdown 命令。
 - **Crepe 命令按名字调用**：Crepe 自带的 bundle 与 `@milkdown/preset-*` 独立包里的命令 key 不是同一实例，用 key 对象查会抛 `Context not found`，因此走 `commands.call('ToggleStrong', payload)`。
 - **追加 remark 插件要用 `$remark()`**：直接 `ctx.update(remarkPluginsCtx)` 会赶在解析器创建之后执行，等于没生效。
+- **行间公式单独做了节点**：Crepe 会把 `$$…$$` 解析成 `language=LaTeX` 的**代码块**，所见即所得里看起来就是“公式被当成代码”。`src/editor/math-node.js` 把这种代码块转回数学块节点，用 KaTeX 渲染，双击弹窗改 TeX，序列化回 `$$…$$`。
+- **面板用 `overflow: clip` 而不是 `hidden`**：`hidden` 的容器仍然可以被锚点跳转“程序滚动”，点脚注会把整个面板滚走，看起来像只渲染了半屏。预览里的页内链接改为自己滚动预览区。
 - **切模式不丢选区**：功能区按钮 `mousedown` 时 `preventDefault()`，避免抢走编辑器焦点。
-- **预览安全**：remark 渲染后过 `rehype-sanitize`（`clobberPrefix: ''`，否则标题 id 会被加前缀导致锚点失效），允许高亮 class、任务列表复选框、KaTeX 的内联 style 与视频 iframe。
+- **预览安全**：remark 渲染后过 `rehype-sanitize`（`clobberPrefix: ''`，否则标题 id 会被加前缀导致锚点失效），允许高亮 class、任务列表复选框、视频 iframe。**KaTeX 的 span/div 必须放开 `className` 与 `style`**——它靠 `mord`/`struts`/`vlist`/`mfrac` 这些类名和内联 `top:-3.06em` 之类定位排版，只放行 `katex*` 前缀的类会让公式塌成一行平文本（上标变普通数字、分式不分层）。
 - **响应式**：`@media (max-aspect-ratio: 1/1)` 判定竖屏 → 上下分屏，分隔条改 `row-resize`；窄屏收起次要文字、功能条可横向滚动。
 
 ## 快捷键（纯文本模式）

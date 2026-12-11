@@ -87,8 +87,10 @@ const schema = {
     input: [['type', 'checkbox'], 'checked', 'disabled'],
     th: [...(defaultSchema.attributes?.th || []), 'align', 'scope'],
     td: [...(defaultSchema.attributes?.td || []), 'align'],
-    // KaTeX 依赖内联 style 定位公式
-    span: [...(defaultSchema.attributes?.span || []), 'style', 'aria-hidden'],
+    // KaTeX 依赖内联 style 定位公式，且内部类名很多（mord / strut / vlist / mfrac…），
+    // 这里对 span 放开 className 与 style，否则公式会塌成一行平文本
+    span: ['className', 'style', 'aria-hidden'],
+    div: ['className', 'style'],
     iframe: [
       'src',
       'title',

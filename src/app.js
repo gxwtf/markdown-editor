@@ -67,6 +67,8 @@ export function mountApp() {
   };
   paintThemeButton();
 
+  els.helpBtn.innerHTML = icon('keyboard', 18);
+
   els.themeBtn.addEventListener('click', () => {
     toggleTheme();
     paintThemeButton();
@@ -95,9 +97,41 @@ export function mountApp() {
   }
 
   /* ---------------- 预览（remark） ---------------- */
+  const previewScroll = $('#previewScroll');
+
   function renderPreviewNow(markdown) {
     els.preview.innerHTML = renderMarkdown(markdown);
   }
+
+  // 预览里的页内链接（标题锚点、脚注来回）只滚动预览容器本身。
+  // 否则浏览器会把整个 .pane（overflow:hidden 也能被程序滚动）一起滚走，看起来“只渲染半屏”。
+  previewScroll.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    const raw = link.getAttribute('href').slice(1);
+    const id = decodeURIComponent(raw);
+    const target = document.getElementById(id);
+    if (!target || !els.preview.contains(target)) return;
+    event.preventDefault();
+    const box = previewScroll.getBoundingClientRect();
+    const rect = target.getBoundingClientRect();
+    previewScroll.scrollTo({
+      top: rect.top - box.top + previewScroll.scrollTop - 16,
+      behavior: 'smooth',
+    });
+  });
+
+  // 所见即所得里双击公式 → 弹窗改 LaTeX 源码
+  window.addEventListener('md:edit-math', async (event) => {
+    const { value, done } = event.detail || {};
+    const result = await openDialog({
+      title: '编辑公式',
+      desc: '使用 LaTeX 语法，例如 \\frac{a}{b} 或 \\sqrt{x^2+y^2}。',
+      fields: [{ name: 'tex', label: 'LaTeX 源码', value: value || '' }],
+      confirmText: '应用',
+    });
+    if (result) done(result.tex);
+  });
 
   function schedulePreview(markdown) {
     window.clearTimeout(previewTimer);

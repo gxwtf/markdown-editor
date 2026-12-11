@@ -12,6 +12,7 @@ import { undo as pmUndo, redo as pmRedo } from '@milkdown/kit/prose/history';
 import remarkGemoji from 'remark-gemoji';
 import { CODE_LANGUAGES } from './languages.js';
 import { videoPlugins } from './video-node.js';
+import { mathPlugins } from './math-node.js';
 
 const gemojiRemark = $remark('gemojiRemark', () => remarkGemoji);
 
@@ -87,9 +88,9 @@ export async function createWysiwyg({ host, value = '', onChange, onFormat }) {
     },
   });
 
-  // 追加 remark 插件：emoji 短代码、视频链接
+  // 追加 remark 插件：emoji 短代码、视频链接、行间公式
   crepe.editor.use(gemojiRemark);
-  videoPlugins.forEach((plugin) => crepe.editor.use(plugin));
+  [...videoPlugins, ...mathPlugins].forEach((plugin) => crepe.editor.use(plugin));
 
   await crepe.create();
 

@@ -345,7 +345,8 @@ body[data-mode="text"] .pane--wysiwyg {
   grid-template-rows: 38px minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
+  /* clip 而不是 hidden：hidden 仍会被锚点跳转“程序滚动”，导致整块面板被滚走 */
+  overflow: clip;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
