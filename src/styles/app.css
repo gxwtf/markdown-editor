@@ -666,6 +666,187 @@ kbd {
   white-space: nowrap;
 }
 
+/* 弹窗里的提示块 / 文件选择 */
+.dialog__hint {
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  border-left: 2px solid var(--brand-line);
+  border-radius: 0 8px 8px 0;
+  background: var(--brand-soft);
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.dialog__hint p {
+  margin: 0 0 4px;
+}
+
+.dialog__hint p:last-child {
+  margin-bottom: 0;
+}
+
+.dialog__file {
+  width: 100%;
+  padding: 2px 0;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.dialog__file::file-selector-button {
+  margin-right: 10px;
+  padding: 6px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dialog__file::file-selector-button:hover {
+  background: var(--hover);
+}
+
+/* 导出弹窗的选项 */
+.opt-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.opt-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 7px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.opt-btn:hover {
+  border-color: var(--muted);
+  color: var(--text);
+}
+
+.opt-btn[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.opt-btn__label {
+  font-weight: 600;
+}
+
+.opt-btn__hint {
+  font-size: 10.5px;
+  opacity: 0.75;
+}
+
+.export-note {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+.export-block[hidden] {
+  display: none;
+}
+
+/* 浮动查找栏（所见即所得模式） */
+.find-bar {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 20;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+
+.find-bar--open {
+  display: flex;
+}
+
+.find-bar__input {
+  width: 170px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+}
+
+.find-bar__input:focus {
+  outline: none;
+  border-color: var(--brand);
+}
+
+.find-bar__count {
+  min-width: 46px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.find-bar__btn {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.find-bar__btn:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.find-bar__btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* 保存状态 */
+#saveState {
+  font-variant-numeric: tabular-nums;
+}
+
+#saveState[data-state="pending"] {
+  color: var(--brand);
+}
+
+#saveState[data-state="saved"] {
+  color: var(--muted);
+}
+
 /* 轻提示 */
 .toast-stack {
   position: fixed;

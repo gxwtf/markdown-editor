@@ -9,16 +9,18 @@ let openCount = 0;
  * @param {string} options.title 标题
  * @param {string} [options.desc] 说明
  * @param {Array<{name:string,label:string,placeholder?:string,value?:string}>} [options.fields]
+ * @param {Array<{name:string,label:string,accept?:string}>} [options.files] 文件选择框
  * @param {string} [options.content] 额外的 HTML 内容（由调用方保证安全）
  * @param {string} [options.confirmText]
  * @param {string|null} [options.cancelText] 传 null 隐藏取消按钮
- * @returns {Promise<Record<string,string>|null>}
+ * @returns {Promise<Record<string, any>|null>}
  */
 export function openDialog(options) {
   const {
     title,
     desc = '',
     fields = [],
+    files = [],
     content = '',
     confirmText = '确定',
     cancelText = '取消',
@@ -38,6 +40,15 @@ export function openDialog(options) {
           <label class="dialog__field">
             <span class="dialog__label"></span>
             <input class="dialog__input" type="text" data-field-index="${index}" />
+          </label>`
+          )
+          .join('')}
+        ${files
+          .map(
+            (file, index) => `
+          <label class="dialog__field dialog__field--file">
+            <span class="dialog__label"></span>
+            <input class="dialog__file" type="file" data-file-index="${index}" />
           </label>`
           )
           .join('')}
@@ -64,8 +75,18 @@ export function openDialog(options) {
       input.placeholder = field.placeholder || '';
       input.value = field.value || '';
       input.setAttribute('id', `dlg-${field.name}`);
-      dialog.querySelectorAll('.dialog__label')[index].textContent = field.label;
-      dialog.querySelectorAll('.dialog__label')[index].setAttribute('for', `dlg-${field.name}`);
+      const label = dialog.querySelectorAll('.dialog__label')[index];
+      label.textContent = field.label;
+      label.setAttribute('for', `dlg-${field.name}`);
+    });
+
+    const fileInputs = [...dialog.querySelectorAll('.dialog__file')];
+    fileInputs.forEach((input, index) => {
+      const file = files[index];
+      if (file.accept) input.accept = file.accept;
+      const labels = dialog.querySelectorAll('.dialog__field--file .dialog__label');
+      if (labels[index]) labels[index].textContent = file.label;
+      input.setAttribute('id', `dlg-${file.name}`);
     });
 
     if (cancelText !== null) dialog.querySelector('[data-act="cancel"]').textContent = cancelText;
@@ -85,6 +106,9 @@ export function openDialog(options) {
       const values = {};
       inputs.forEach((input, index) => {
         values[fields[index].name] = input.value.trim();
+      });
+      fileInputs.forEach((input, index) => {
+        values[files[index].name] = input.files?.[0] || null;
       });
       close(values);
     };

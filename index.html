@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <title>Markdown编辑器 · 广学五题坊</title>
+    <title>Markdown编辑器 | 广学五题坊</title>
     <meta name="description" content="广学五题坊 Markdown 编辑器：纯文本（语法高亮）+ 预览，以及像 Word 一样的所见即所得两种编辑模式。" />
     <link rel="icon" href="./icons/logo.svg?v=2" type="image/svg+xml" />
     <link rel="stylesheet" href="./assets/app.css" />
@@ -79,6 +79,8 @@
         <div class="statusbar__left">
           <span class="status-dot" aria-hidden="true"></span>
           <span id="statusMode">纯文本模式</span>
+          <span class="statusbar__sep" aria-hidden="true"></span>
+          <span id="saveState" data-state="pending">未保存</span>
         </div>
         <div class="statusbar__right">
           <span id="statusCounts">0 字 · 0 字符 · 1 行</span>

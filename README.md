@@ -5,6 +5,7 @@
 - 纯文本模式：CodeMirror 6 编辑 Markdown，右侧用 **remark** 渲染实时预览
 - 所见即所得模式：Milkdown Crepe（ProseMirror）直接排版
 - 横屏左右分屏、竖屏上下分屏，中间分隔条可拖动
+- 保存到浏览器缓存；可导出 Markdown / HTML / PDF（4 套样式）
 - 图标全部来自 `icons/*.svg`，深浅色跟随 gxwtf.cn 的深红设计语言
 
 ## 快速开始
@@ -36,6 +37,29 @@ npm run serve        # http://127.0.0.1:4173/
 
 关于视频：支持 `bilibili.com/video/BV…`、`youtube.com/watch?v=…`、`youtu.be/…`、`youtube.com/shorts/…`，以及 `.mp4/.webm/.ogg/.mov` 直链。链接要单独占一行才会变播放器，行内链接仍然是普通链接。
 
+## 保存 / 导出 / 查找
+
+**保存**：点功能区「保存」或 `Ctrl+S`，内容写入 `localStorage`（键 `gxwtf-md:doc`），下次打开自动恢复，包含上次用的编辑模式。编辑时 800ms 自动保存，状态栏显示「已保存 时:分:秒」。
+
+**查找**：纯文本模式调用 CodeMirror 原生搜索面板（`Ctrl+F`，支持高亮全部匹配）；所见即所得模式是右上角浮动查找栏，Enter 下一个、Shift+Enter 上一个。
+
+**导出**（功能区「导出」）：
+
+| 格式 | 单文件 | ZIP |
+| --- | --- | --- |
+| Markdown | `.md` | `.md` + `images/` |
+| HTML | 单文件，图片内嵌为 data URL | `index.html` + `images/` |
+| PDF | 打开打印面板，选「另存为 PDF」 | — |
+
+HTML / PDF 可选 4 套样式：**纯文本+预览风格**（本站预览排版）、**所见即所得风格**（Crepe frame 的宽松排版）、**GitHub 风格**、**VS Code 风格**（深色）。公式会带上 KaTeX 样式（字体走 CDN，离线时降级为系统字体）。
+
+## 插入图片
+
+功能区「图片」支持两种方式：
+
+1. **图床链接**：提示已内置——「如果想要使用链接，请先将图片上传到任意图床。」
+2. **本地图片**：选文件后按相对路径 `images/xxx.png` 写入 Markdown，图片本身存在 IndexedDB 里；预览与所见即所得用 objectURL 还原，导出时打进 ZIP（单文件 HTML 则内嵌为 data URL）。
+
 ## 样式来源
 
 配色与排版取自 gxwtf.cn 的实际计算样式，主色是**深红**（不是品红）：
@@ -62,8 +86,16 @@ scripts/build-icons.mjs     icons/*.svg → src/icons.generated.js（内联字�
 scripts/build.mjs           esbuild 打包 + 裁剪 KaTeX 旧格式字体
 scripts/serve.mjs           零依赖静态服务器
 src/main.js                 入口（样式导入顺序：Crepe 主题 → 本站样式）
-src/app.js                  装配：模式切换、分屏、状态栏、弹窗
+src/app.js                  装配：模式切换、分屏、状态栏、保存/导出/查找
 src/ribbon.js               功能区按钮定义与按下状态同步
+src/storage.js              文档保存到 localStorage
+src/assets.js               本地图片（IndexedDB + objectURL + zip 收集）
+src/emoji.js                emoji 字符 ↔ `:shortcode:`
+src/search.js               纯文本 / 所见即所得两种查找
+src/export/themes.js        4 套导出样式
+src/export/html.js          生成可独立打开的 HTML
+src/export/index.js         下载 / zip / 打印 PDF
+src/export/dialog.js        导出选项弹窗
 src/markdown.js             remark 流水线（gfm / gemoji / math / 视频 / 锚点 / katex / sanitize）
 src/markdown/video.js       视频链接识别与 mdVideo 节点
 src/editor/text.js          CodeMirror 6 编辑器与 Markdown 命令
@@ -125,11 +157,12 @@ _temp/                      临时文件（gitignore）
 
 | 操作 | 快捷键 |
 | --- | --- |
+| 保存 | `Ctrl+S` |
+| 查找 | `Ctrl+F` |
 | 加粗 / 斜体 / 删除线 | `Ctrl+B` / `Ctrl+I` / `Ctrl+Shift+X` |
 | 行内代码 / 链接 | `Ctrl+E` / `Ctrl+K` |
 | 标题 1~6 / 正文 | `Ctrl+Alt+1~6` / `Ctrl+Alt+0` |
 | 撤销 / 重做 | `Ctrl+Z` / `Ctrl+Shift+Z` |
-| 查找 | `Ctrl+F` |
 
 ## 代码块语言
 
@@ -138,6 +171,9 @@ JavaScript / TypeScript、Python、C、C++、C#、HTML、CSS、JSON、SQL、YAML
 
 ## 已知限制
 
-- 按要求**不做保存**，刷新即恢复示例文档；`Ctrl+S` 会给一句提示。
+- 保存写在浏览器 `localStorage`：换浏览器/清缓存就没了，需要长期保存请用「导出」。
+- 本地图片存在 IndexedDB，体积受浏览器配额限制；单文件 HTML 导出会把图片内嵌成 base64，文件会变大。
+- PDF 走浏览器打印面板（矢量文字、可分页），不依赖任何 PDF 库，因此需要用户在面板里点「另存为 PDF」。
 - 表格经过所见即所得模式往返后，Crepe 会把列宽对齐（`| --- |` 变成带空格的等宽对齐），这是 Markdown 序列化的正常行为。
 - 视频只在「链接独占一行」时嵌入；行内链接保持为普通链接。
+- emoji 在所见即所得里显示为字符，切回纯文本/导出时会自动还原成 `:shortcode:`。

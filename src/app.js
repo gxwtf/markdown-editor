@@ -1,4 +1,4 @@
-/** 应用装配：模式切换、分屏、功能区、状态栏、弹窗 */
+/** 应用装配：模式切换、分屏、功能区、状态栏、保存/导出/查找 */
 import { createTextEditor } from './editor/text.js';
 import { createWysiwyg } from './editor/wysiwyg.js';
 import { renderMarkdown, countStats } from './markdown.js';
@@ -7,6 +7,11 @@ import { openDialog, toast } from './dialog.js';
 import { icon, hydrateIcons } from './icons.js';
 import { getTheme, initTheme, toggleTheme } from './theme.js';
 import { SAMPLE_DOC } from './sample.js';
+import { loadDoc, saveDoc, formatSavedAt } from './storage.js';
+import { initAssets, addAsset, resolveAsset, collectAssets } from './assets.js';
+import { openFind, closeFind } from './search.js';
+import { openExportDialog } from './export/dialog.js';
+import { exportHtml, exportMarkdown, exportPdf } from './export/index.js';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -16,6 +21,7 @@ const HELP_HTML = `
     <li><span>加粗 / 斜体 / 删除线</span><span><kbd>Ctrl</kbd>+<kbd>B</kbd> / <kbd>Ctrl</kbd>+<kbd>I</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd></span></li>
     <li><span>行内代码 / 链接</span><span><kbd>Ctrl</kbd>+<kbd>E</kbd> / <kbd>Ctrl</kbd>+<kbd>K</kbd></span></li>
     <li><span>标题 1~6 / 正文</span><span><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>1~6</kbd> / <kbd>+0</kbd></span></li>
+    <li><span>保存 / 查找</span><span><kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>F</kbd></span></li>
     <li><span>撤销 / 重做</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></span></li>
   </ul>
   <p class="dialog__section">语法速查</p>
@@ -39,21 +45,26 @@ export function mountApp() {
     splitter: $('#splitter'),
     cmHost: $('#cmHost'),
     preview: $('#preview'),
+    previewScroll: $('#previewScroll'),
     crepeHost: $('#crepeHost'),
     statusMode: $('#statusMode'),
     statusCounts: $('#statusCounts'),
+    saveState: $('#saveState'),
   };
 
+  const saved = loadDoc();
   const state = {
-    mode: 'text',
-    markdown: SAMPLE_DOC,
+    mode: saved?.mode || 'text',
+    markdown: saved?.markdown ?? SAMPLE_DOC,
     wysiwyg: null,
     switching: false,
+    savedAt: saved?.savedAt || 0,
   };
 
   let textEditor = null;
   let ribbon = null;
   let previewTimer = 0;
+  let saveTimer = 0;
 
   /* ---------------- 外观 ---------------- */
   initTheme();
@@ -83,29 +94,74 @@ export function mountApp() {
     });
   });
 
-  /* ---------------- 状态栏 ---------------- */
-  function updateStatus(markdown = currentMarkdown()) {
-    const stats = countStats(markdown);
-    els.statusCounts.textContent = `${stats.words} 字 · ${stats.chars} 字符 · ${stats.lines} 行`;
-    els.statusMode.textContent = state.mode === 'text' ? '纯文本模式' : '所见即所得模式';
-  }
-
+  /* ---------------- 状态栏 / 保存状态 ---------------- */
   function currentMarkdown() {
     if (state.mode === 'wysiwyg' && state.wysiwyg) return state.wysiwyg.getMarkdown();
     if (textEditor) return textEditor.getMarkdown();
     return state.markdown;
   }
 
-  /* ---------------- 预览（remark） ---------------- */
-  const previewScroll = $('#previewScroll');
-
-  function renderPreviewNow(markdown) {
-    els.preview.innerHTML = renderMarkdown(markdown);
+  function updateStatus(markdown = currentMarkdown()) {
+    const stats = countStats(markdown);
+    els.statusCounts.textContent = `${stats.words} 字 · ${stats.chars} 字符 · ${stats.lines} 行`;
+    els.statusMode.textContent = state.mode === 'text' ? '纯文本模式' : '所见即所得模式';
   }
 
-  // 预览里的页内链接（标题锚点、脚注来回）只滚动预览容器本身。
-  // 否则浏览器会把整个 .pane（overflow:hidden 也能被程序滚动）一起滚走，看起来“只渲染半屏”。
-  previewScroll.addEventListener('click', (event) => {
+  function updateSaveState(pending = false) {
+    if (!els.saveState) return;
+    if (pending) {
+      els.saveState.textContent = '未保存';
+      els.saveState.dataset.state = 'pending';
+      return;
+    }
+    if (state.savedAt) {
+      els.saveState.textContent = `已保存 ${formatSavedAt(state.savedAt)}`;
+      els.saveState.dataset.state = 'saved';
+    } else {
+      els.saveState.textContent = '未保存';
+      els.saveState.dataset.state = 'pending';
+    }
+  }
+
+  function doSave(silent = false) {
+    const markdown = currentMarkdown();
+    const ok = saveDoc(markdown, state.mode);
+    state.savedAt = ok ? Date.now() : 0;
+    updateSaveState(!ok);
+    if (!silent) {
+      toast(ok ? '已保存到浏览器' : '保存失败：浏览器存储不可用', { iconName: ok ? 'check' : 'info' });
+    }
+    return ok;
+  }
+
+  function scheduleSave() {
+    window.clearTimeout(saveTimer);
+    updateSaveState(true);
+    saveTimer = window.setTimeout(() => doSave(true), 800);
+  }
+
+  /* ---------------- 预览（remark） ---------------- */
+  function renderPreviewNow(markdown) {
+    els.preview.innerHTML = renderMarkdown(markdown);
+    resolvePreviewImages();
+  }
+
+  /** 相对路径的本地图片 → objectURL，保证预览里也能看到 */
+  function resolvePreviewImages() {
+    els.preview.querySelectorAll('img[src]').forEach((img) => {
+      const raw = img.getAttribute('src');
+      const url = resolveAsset(raw);
+      if (url && img.src !== url) img.src = url;
+    });
+  }
+
+  function schedulePreview(markdown) {
+    window.clearTimeout(previewTimer);
+    previewTimer = window.setTimeout(() => renderPreviewNow(markdown), 80);
+  }
+
+  // 预览里的页内链接只滚动预览容器，避免把整个面板滚走
+  els.previewScroll.addEventListener('click', (event) => {
     const link = event.target.closest('a[href^="#"]');
     if (!link) return;
     const raw = link.getAttribute('href').slice(1);
@@ -113,10 +169,10 @@ export function mountApp() {
     const target = document.getElementById(id);
     if (!target || !els.preview.contains(target)) return;
     event.preventDefault();
-    const box = previewScroll.getBoundingClientRect();
+    const box = els.previewScroll.getBoundingClientRect();
     const rect = target.getBoundingClientRect();
-    previewScroll.scrollTo({
-      top: rect.top - box.top + previewScroll.scrollTop - 16,
+    els.previewScroll.scrollTo({
+      top: rect.top - box.top + els.previewScroll.scrollTop - 16,
       behavior: 'smooth',
     });
   });
@@ -133,11 +189,6 @@ export function mountApp() {
     if (result) done(result.tex);
   });
 
-  function schedulePreview(markdown) {
-    window.clearTimeout(previewTimer);
-    previewTimer = window.setTimeout(() => renderPreviewNow(markdown), 80);
-  }
-
   function onFormat(format) {
     ribbon?.syncFormat(format);
   }
@@ -145,17 +196,19 @@ export function mountApp() {
   /* ---------------- 纯文本编辑器 ---------------- */
   textEditor = createTextEditor({
     host: els.cmHost,
-    value: SAMPLE_DOC,
+    value: state.markdown,
     onChange: (markdown) => {
       state.markdown = markdown;
       if (state.mode === 'text') schedulePreview(markdown);
       updateStatus(markdown);
+      scheduleSave();
     },
     onFormat,
   });
 
-  renderPreviewNow(SAMPLE_DOC);
-  updateStatus(SAMPLE_DOC);
+  renderPreviewNow(state.markdown);
+  updateStatus(state.markdown);
+  updateSaveState();
 
   /* ---------------- 功能区 ---------------- */
   ribbon = buildRibbon(els.ribbonStrip, (command) => {
@@ -164,23 +217,33 @@ export function mountApp() {
   ribbon.syncFormat(textEditor.getFormat());
 
   async function execCommand(command) {
+    if (command === 'save') {
+      doSave(false);
+      return;
+    }
+    if (command === 'export') {
+      await handleExport();
+      return;
+    }
+    if (command === 'search') {
+      openFind({
+        mode: state.mode,
+        textEditor,
+        getWysiwyg: () => state.wysiwyg,
+        host: state.mode === 'wysiwyg' ? els.crepeHost.parentElement : els.cmHost.parentElement,
+      });
+      return;
+    }
+
     const editor = state.mode === 'wysiwyg' ? state.wysiwyg : textEditor;
     if (!editor) return;
 
-    if (command === 'link' || command === 'image') {
-      const isLink = command === 'link';
+    if (command === 'link') {
       const result = await openDialog({
-        title: isLink ? '插入链接' : '插入图片',
-        desc: isLink
-          ? '选中文字后插入链接，链接会包裹住选中的内容。'
-          : '填入图片地址，支持网络地址或相对路径。',
-        fields: isLink
-          ? [{ name: 'href', label: '链接地址', placeholder: 'https://gxwtf.cn' }]
-          : [
-              { name: 'href', label: '图片地址', placeholder: 'https://…/cover.png' },
-              { name: 'alt', label: '替代文字', placeholder: '图片说明（可选）' },
-            ],
-        confirmText: isLink ? '插入链接' : '插入图片',
+        title: '插入链接',
+        desc: '选中文字后插入链接，链接会包裹住选中的内容。',
+        fields: [{ name: 'href', label: '链接地址', placeholder: 'https://gxwtf.cn' }],
+        confirmText: '插入链接',
       });
       if (!result) return;
       const href = result.href.trim();
@@ -188,13 +251,75 @@ export function mountApp() {
         toast('地址不能为空', { iconName: 'info' });
         return;
       }
-      editor.exec(command, { href, alt: result.alt });
+      editor.exec(command, { href });
+    } else if (command === 'image') {
+      await insertImage(editor);
     } else {
       editor.exec(command);
     }
 
     updateStatus();
     if (state.mode === 'text') schedulePreview(textEditor.getMarkdown());
+    scheduleSave();
+  }
+
+  /** 插入图片：支持图床链接，也支持选本地文件走相对路径 */
+  async function insertImage(editor) {
+    const result = await openDialog({
+      title: '插入图片',
+      content: `<div class="dialog__hint">
+        <p>如果想要使用链接，请先将图片上传到任意图床。</p>
+        <p>也可以选择使用相对路径上传（选本地文件），此时导出会产生 ZIP 包。</p>
+      </div>`,
+      fields: [{ name: 'href', label: '图片地址', placeholder: 'https://…/cover.png' }],
+      files: [{ name: 'file', label: '或选择本地图片', accept: 'image/*' }],
+      confirmText: '插入图片',
+    });
+    if (!result) return;
+
+    let src = result.href.trim();
+    let alt = '';
+
+    if (result.file) {
+      const asset = await addAsset(result.file);
+      src = asset.path;
+      alt = asset.name.replace(/\.[^.]+$/, '');
+    } else if (src) {
+      alt = '图片说明';
+    } else {
+      toast('请填写图片地址或选择本地文件', { iconName: 'info' });
+      return;
+    }
+
+    editor.exec('image', { href: src, alt });
+    toast(result.file ? '已插入本地图片（导出时会打包）' : '已插入图片链接', {
+      iconName: 'check',
+      duration: 2200,
+    });
+  }
+
+  /* ---------------- 导出 ---------------- */
+  async function handleExport() {
+    const markdown = currentMarkdown();
+    const assets = collectAssets(markdown);
+    const choice = await openExportDialog({ hasAssets: assets.length > 0 });
+    if (!choice) return;
+
+    try {
+      if (choice.format === 'md') {
+        const info = await exportMarkdown({ markdown, zip: choice.zip });
+        toast(`已导出 ${info.filename}`, { iconName: 'check', duration: 2200 });
+      } else if (choice.format === 'html') {
+        const info = await exportHtml({ markdown, theme: choice.theme, zip: choice.zip });
+        toast(`已导出 ${info.filename}`, { iconName: 'check', duration: 2200 });
+      } else {
+        await exportPdf({ markdown, theme: choice.theme });
+        toast('已打开打印面板，选择「另存为 PDF」', { iconName: 'info', duration: 3000 });
+      }
+    } catch (error) {
+      console.error('[export]', error);
+      toast(`导出失败：${error?.message || error}`, { iconName: 'info', duration: 3200 });
+    }
   }
 
   /* ---------------- 模式切换 ---------------- */
@@ -221,6 +346,7 @@ export function mountApp() {
         state.mode = 'wysiwyg';
         els.body.dataset.mode = 'wysiwyg';
         updateModeSwitch();
+        closeFind();
 
         if (!state.wysiwyg) {
           state.wysiwyg = await createWysiwyg({
@@ -229,6 +355,7 @@ export function mountApp() {
             onChange: (next) => {
               state.markdown = next;
               updateStatus(next);
+              scheduleSave();
             },
             onFormat,
           });
@@ -243,6 +370,7 @@ export function mountApp() {
         state.mode = 'text';
         els.body.dataset.mode = 'text';
         updateModeSwitch();
+        closeFind();
 
         textEditor.setMarkdown(markdown);
         textEditor.requestMeasure();
@@ -251,6 +379,7 @@ export function mountApp() {
         onFormat(textEditor.getFormat());
       }
       updateStatus();
+      updateSaveState();
     } catch (error) {
       console.error('[mode] 切换失败', error);
       state.mode = 'text';
@@ -270,7 +399,6 @@ export function mountApp() {
   function initSplitter() {
     const { splitter, workspace } = els;
     let dragging = false;
-
     const isStacked = () => window.matchMedia('(max-aspect-ratio: 1/1)').matches;
 
     const applyFromPointer = (event) => {
@@ -290,11 +418,9 @@ export function mountApp() {
       splitter.setPointerCapture(event.pointerId);
       event.preventDefault();
     });
-
     splitter.addEventListener('pointermove', (event) => {
       if (dragging) applyFromPointer(event);
     });
-
     const stop = () => {
       dragging = false;
       delete splitter.dataset.dragging;
@@ -304,13 +430,13 @@ export function mountApp() {
     splitter.addEventListener('pointercancel', stop);
 
     splitter.addEventListener('keydown', (event) => {
-      const step = 2;
+      const stepSize = 2;
       const current = parseFloat(getComputedStyle(workspace).getPropertyValue('--split')) || 50;
       const grow = isStacked() ? 'ArrowDown' : 'ArrowRight';
       const shrink = isStacked() ? 'ArrowUp' : 'ArrowLeft';
       if (event.key === grow || event.key === shrink) {
         event.preventDefault();
-        const next = Math.min(78, Math.max(22, current + (event.key === grow ? step : -step)));
+        const next = Math.min(78, Math.max(22, current + (event.key === grow ? stepSize : -stepSize)));
         workspace.style.setProperty('--split', `${next}%`);
       }
     });
@@ -320,6 +446,34 @@ export function mountApp() {
   updateModeSwitch();
   window.addEventListener('resize', updateModeSwitch);
 
+  /* ---------------- 快捷键 ---------------- */
+  document.addEventListener('keydown', (event) => {
+    const mod = event.ctrlKey || event.metaKey;
+    if (!mod) return;
+
+    if (event.key.toLowerCase() === 's') {
+      event.preventDefault();
+      doSave(false);
+      return;
+    }
+    if (event.key.toLowerCase() === 'f' && state.mode === 'wysiwyg') {
+      event.preventDefault();
+      execCommand('search');
+    }
+  });
+
+  /* ---------------- 启动：恢复上次保存的文档与模式 ---------------- */
+  // 先等本地图片从 IndexedDB 读回来，再渲染预览/进所见即所得，避免相对路径图片显示不出来
+  initAssets().then(() => {
+    renderPreviewNow(currentMarkdown());
+    if (state.mode === 'wysiwyg') {
+      state.mode = 'text';
+      els.body.dataset.mode = 'text';
+      updateModeSwitch();
+      setMode('wysiwyg');
+    }
+  });
+
   // 便于在控制台/自动化里检查状态
   window.__MD_EDITOR__ = {
     state,
@@ -328,13 +482,6 @@ export function mountApp() {
     },
     exec: execCommand,
     setMode,
+    save: () => doSave(false),
   };
-
-  /* ---------------- 保存提示（本期不做持久化） ---------------- */
-  document.addEventListener('keydown', (event) => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
-      event.preventDefault();
-      toast('保存功能暂未开放，内容只存在于当前页面', { iconName: 'info', duration: 2200 });
-    }
-  });
 }

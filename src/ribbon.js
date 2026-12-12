@@ -6,7 +6,12 @@ const GROUPS = [
     items: [
       { id: 'undo', name: 'undo', label: '撤销', shortcut: 'Ctrl+Z' },
       { id: 'redo', name: 'redo', label: '重做', shortcut: 'Ctrl+Shift+Z' },
+      { id: 'save', name: 'save', label: '保存到浏览器', shortcut: 'Ctrl+S' },
+      { id: 'export', name: 'download', label: '导出' },
     ],
+  },
+  {
+    items: [{ id: 'search', name: 'search', label: '查找', shortcut: 'Ctrl+F' }],
   },
   { kind: 'heading' },
   {

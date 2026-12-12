@@ -4,9 +4,23 @@
  */
 import * as esbuild from 'esbuild';
 import path from 'node:path';
+import { readFile } from 'node:fs/promises';
 
 const root = path.resolve(import.meta.dirname, '..');
 const watch = process.argv.includes('--watch');
+
+/** 导出 HTML 时要把 KaTeX 样式内联进去，这里把 CSS 当字符串提供 */
+const katexCssPlugin = {
+  name: 'katex-css-text',
+  setup(build) {
+    build.onResolve({ filter: /^virtual:katex-css$/ }, () => ({ path: 'katex-css', namespace: 'katex' }));
+    build.onLoad({ filter: /.*/, namespace: 'katex' }, async () => {
+      const file = path.join(root, 'node_modules', 'katex', 'dist', 'katex.min.css');
+      const css = await readFile(file, 'utf8');
+      return { contents: `export default ${JSON.stringify(css)};`, loader: 'js' };
+    });
+  },
+};
 
 const options = {
   entryPoints: [path.join(root, 'src', 'main.js')],
@@ -24,6 +38,7 @@ const options = {
   alias: {
     '@codemirror/language-data': path.join(root, 'src', 'shims', 'language-data.js'),
   },
+  plugins: [katexCssPlugin],
   logLevel: 'info',
   define: { 'process.env.NODE_ENV': watch ? '"development"' : '"production"' },
 };

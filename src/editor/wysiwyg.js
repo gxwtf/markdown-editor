@@ -13,6 +13,8 @@ import remarkGemoji from 'remark-gemoji';
 import { CODE_LANGUAGES } from './languages.js';
 import { videoPlugins } from './video-node.js';
 import { mathPlugins } from './math-node.js';
+import { emojiToShortcodes } from '../emoji.js';
+import { resolveAsset } from '../assets.js';
 
 const gemojiRemark = $remark('gemojiRemark', () => remarkGemoji);
 
@@ -85,6 +87,8 @@ export async function createWysiwyg({ host, value = '', onChange, onFormat }) {
     featureConfigs: {
       [Crepe.Feature.CodeMirror]: { languages: CODE_LANGUAGES },
       [Crepe.Feature.Placeholder]: { text: '开始输入，或选中文字后用功能区排版……' },
+      // 相对路径图片（images/xxx.png）在编辑器里用 objectURL 显示
+      [Crepe.Feature.ImageBlock]: { proxyDomURL: (url) => resolveAsset(url) || url },
     },
   });
 
@@ -204,9 +208,14 @@ export async function createWysiwyg({ host, value = '', onChange, onFormat }) {
 
   return {
     editor,
-    // Milkdown 序列化会把独立成行的 URL 里的 . 和 : 转义（https\://…），这里还原成可读形式
+    // Milkdown 序列化会把独立成行的 URL 里的 . 和 : 转义（https\://…），这里还原成可读形式；
+    // emoji 也还原成 :shortcode:，保证源码里是 emoji 语法
     getMarkdown: () =>
-      crepe.getMarkdown().replace(/^(https?\\?:\\?\/\\?\/\S+)$/gm, (line) => line.replace(/\\([.:/?#&=])/g, '$1')),
+      emojiToShortcodes(
+        crepe
+          .getMarkdown()
+          .replace(/^(https?\\?:\\?\/\\?\/\S+)$/gm, (line) => line.replace(/\\([.:/?#&=])/g, '$1'))
+      ),
     setMarkdown(markdown) {
       crepe.setMarkdown(markdown);
       scheduleFormat();
