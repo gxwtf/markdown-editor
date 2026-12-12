@@ -766,6 +766,29 @@ kbd {
   display: none;
 }
 
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--text-2);
+  font-size: 12.5px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.check-row input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+
+.check-row:last-child {
+  margin-bottom: 0;
+}
+
 /* 浮动查找栏（所见即所得模式） */
 .find-bar {
   position: absolute;

@@ -34,6 +34,11 @@ const CLASS_ATTR = [
 
 const schema = {
   ...defaultSchema,
+  // 允许 src 使用 data:（Base64 内嵌图片）
+  protocols: {
+    ...defaultSchema.protocols,
+    src: [...(defaultSchema.protocols?.src || []), 'data'],
+  },
   tagNames: [
     ...(defaultSchema.tagNames || []),
     'del',

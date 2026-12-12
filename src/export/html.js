@@ -17,13 +17,29 @@ function katexCss() {
 }
 
 /**
+ * 打印/PDF 用的 @page 规则：页眉（标题）与页脚（页码）各自可选。
+ * 部分浏览器会用自带的页眉页脚，记得在打印面板「更多设置」里关掉。
+ */
+function printPageCss(title, { header, footer } = {}) {
+  const boxes = [];
+  if (header) {
+    boxes.push(`@top-left { content: ${JSON.stringify(title)}; font-size: 9pt; color: #8a8a8a; }`);
+  }
+  if (footer) {
+    boxes.push(`@bottom-center { content: counter(page) " / " counter(pages); font-size: 9pt; color: #8a8a8a; }`);
+  }
+  return `@page { size: A4; margin: 16mm 14mm 18mm; ${boxes.join(' ')} }`;
+}
+
+/**
  * @param {object} options
  * @param {string} options.markdown
  * @param {string} options.title
  * @param {string} [options.themeKey]
+ * @param {{ header?: boolean, footer?: boolean }} [options.print] 仅在生成 PDF 时传
  * @returns {{ html: string, body: string, needsKatex: boolean }}
  */
-export function buildDocument({ markdown, title, themeKey = 'preview' }) {
+export function buildDocument({ markdown, title, themeKey = 'preview', print = null }) {
   const body = renderMarkdown(markdown);
   const theme = THEMES[themeKey] || THEMES.preview;
   const needsKatex = body.includes('class="katex');
@@ -37,10 +53,12 @@ export function buildDocument({ markdown, title, themeKey = 'preview' }) {
 <style>
 ${theme.css}
 ${needsKatex ? katexCss() : ''}
+${print ? printPageCss(title, print) : ''}
 @media print {
   .markdown-body { max-width: none; padding: 0; }
   .markdown-body pre, .markdown-body table { break-inside: avoid; }
   .markdown-body h1, .markdown-body h2, .markdown-body h3 { break-after: avoid; }
+  .markdown-body img { max-width: 100%; }
 }
 </style>
 </head>

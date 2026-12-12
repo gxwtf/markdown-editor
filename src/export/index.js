@@ -77,10 +77,18 @@ export async function exportHtml({ markdown, theme, zip }) {
   return { filename: `${title}.zip`, count: files.length };
 }
 
-/** 导出 PDF：用打印对话框「另存为 PDF」，保证矢量文字与分页 */
-export async function exportPdf({ markdown, theme }) {
+/**
+ * 导出 PDF：打开打印面板，目的地默认就是「另存为 PDF」，也可以直接打印。
+ * 页眉/页脚由 @page 规则控制（可选），浏览器自带的在面板「更多设置」里关闭。
+ */
+export async function exportPdf({ markdown, theme, header = false, footer = false }) {
   const title = safeFileName(documentTitle(markdown));
-  const { html } = buildDocument({ markdown, title, themeKey: theme });
+  const { html } = buildDocument({
+    markdown,
+    title,
+    themeKey: theme,
+    print: { header, footer },
+  });
   const assets = collectAssets(markdown);
   const finalHtml = assets.length ? await inlineImages(html, assets) : html;
 

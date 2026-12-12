@@ -5,7 +5,7 @@ import { icon } from '../icons.js';
 const FORMATS = [
   { id: 'md', label: 'Markdown', hint: '.md 源码' },
   { id: 'html', label: 'HTML', hint: '可独立打开的网页' },
-  { id: 'pdf', label: 'PDF', hint: '打印为 PDF' },
+  { id: 'pdf', label: 'PDF', hint: '另存为 PDF / 打印' },
 ];
 
 export function openExportDialog({ hasAssets = false } = {}) {
@@ -13,6 +13,8 @@ export function openExportDialog({ hasAssets = false } = {}) {
     let format = 'md';
     let zip = false;
     let theme = 'preview';
+    let header = false;
+    let footer = false;
 
     const backdrop = document.createElement('div');
     backdrop.className = 'dialog-backdrop';
@@ -32,6 +34,18 @@ export function openExportDialog({ hasAssets = false } = {}) {
         <div class="export-block" data-block="theme">
           <p class="dialog__section">样式</p>
           <div class="opt-list" data-group="theme"></div>
+        </div>
+
+        <div class="export-block" data-block="pdf">
+          <p class="dialog__section">页眉页脚</p>
+          <label class="check-row">
+            <input type="checkbox" data-opt="header" />
+            <span>页眉：每页顶部显示文档标题</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" data-opt="footer" />
+            <span>页脚：每页底部显示页码</span>
+          </label>
         </div>
 
         <p class="export-note"></p>
@@ -92,6 +106,14 @@ export function openExportDialog({ hasAssets = false } = {}) {
       themeGroup.appendChild(button);
     });
 
+    // 页眉页脚开关
+    dialog.querySelector('[data-opt="header"]').addEventListener('change', (event) => {
+      header = event.target.checked;
+    });
+    dialog.querySelector('[data-opt="footer"]').addEventListener('change', (event) => {
+      footer = event.target.checked;
+    });
+
     const sync = () => {
       dialog.querySelectorAll('[data-group="format"] .opt-btn').forEach((b) => {
         b.setAttribute('aria-pressed', String(b.dataset.value === format));
@@ -106,12 +128,14 @@ export function openExportDialog({ hasAssets = false } = {}) {
 
       const zipBlock = dialog.querySelector('[data-block="zip"]');
       const themeBlock = dialog.querySelector('[data-block="theme"]');
+      const pdfBlock = dialog.querySelector('[data-block="pdf"]');
       zipBlock.hidden = format === 'pdf';
       themeBlock.hidden = format === 'md';
+      pdfBlock.hidden = format !== 'pdf';
 
       note.textContent =
         format === 'pdf'
-          ? '将打开打印面板，选择「另存为 PDF」即可。'
+          ? '点「导出」会打开打印面板，目的地默认是「另存为 PDF」，也可以直接打印。若勾了页眉页脚，记得在面板「更多设置」里关掉浏览器自带的页眉页脚。'
           : format === 'md'
             ? hasAssets
               ? '文档里有本地图片，建议选 ZIP，会把 images/ 一起打进去。'
@@ -141,7 +165,7 @@ export function openExportDialog({ hasAssets = false } = {}) {
 
     dialog.querySelector('[data-act="cancel"]').addEventListener('click', () => close(null));
     dialog.querySelector('[data-act="ok"]').addEventListener('click', () => {
-      close({ format, zip, theme });
+      close({ format, zip, theme, header, footer });
     });
     backdrop.addEventListener('mousedown', (event) => {
       if (event.target === backdrop) close(null);

@@ -12,8 +12,25 @@ import { initAssets, addAsset, resolveAsset, collectAssets } from './assets.js';
 import { openFind, closeFind } from './search.js';
 import { openExportDialog } from './export/dialog.js';
 import { exportHtml, exportMarkdown, exportPdf } from './export/index.js';
+import { openImageDialog } from './image-dialog.js';
 
 const $ = (selector) => document.querySelector(selector);
+
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+function formatFileSize(bytes) {
+  if (!bytes) return '0 B';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
 
 const HELP_HTML = `
   <p class="dialog__section">快捷键</p>
@@ -263,39 +280,49 @@ export function mountApp() {
     scheduleSave();
   }
 
-  /** 插入图片：支持图床链接，也支持选本地文件走相对路径 */
+  /** 插入图片：图床链接 / 本地文件（相对路径，导出打 ZIP）/ Base64 内嵌 */
   async function insertImage(editor) {
-    const result = await openDialog({
-      title: '插入图片',
-      content: `<div class="dialog__hint">
-        <p>如果想要使用链接，请先将图片上传到任意图床。</p>
-        <p>也可以选择使用相对路径上传（选本地文件），此时导出会产生 ZIP 包。</p>
-      </div>`,
-      fields: [{ name: 'href', label: '图片地址', placeholder: 'https://…/cover.png' }],
-      files: [{ name: 'file', label: '或选择本地图片', accept: 'image/*' }],
-      confirmText: '插入图片',
-    });
-    if (!result) return;
+    const choice = await openImageDialog();
+    if (!choice) return;
 
-    let src = result.href.trim();
+    const fileName = choice.file?.name || '';
+    const altFromFile = fileName.replace(/\.[^.]+$/, '');
+    let src = '';
     let alt = '';
 
-    if (result.file) {
-      const asset = await addAsset(result.file);
-      src = asset.path;
-      alt = asset.name.replace(/\.[^.]+$/, '');
-    } else if (src) {
+    if (choice.mode === 'url') {
+      src = (choice.href || '').trim();
+      if (!src) {
+        toast('请填写图片地址', { iconName: 'info' });
+        return;
+      }
       alt = '图片说明';
+    } else if (choice.mode === 'file') {
+      if (!choice.file) {
+        toast('请选择一张图片', { iconName: 'info' });
+        return;
+      }
+      const asset = await addAsset(choice.file);
+      src = asset.path;
+      alt = altFromFile;
     } else {
-      toast('请填写图片地址或选择本地文件', { iconName: 'info' });
-      return;
+      if (!choice.file) {
+        toast('请选择一张图片', { iconName: 'info' });
+        return;
+      }
+      src = await fileToDataUrl(choice.file);
+      alt = altFromFile;
     }
 
     editor.exec('image', { href: src, alt });
-    toast(result.file ? '已插入本地图片（导出时会打包）' : '已插入图片链接', {
-      iconName: 'check',
-      duration: 2200,
-    });
+
+    const message =
+      choice.mode === 'url'
+        ? '已插入图片链接'
+        : choice.mode === 'file'
+          ? '已插入本地图片（导出时可打包进 ZIP）'
+          : `已插入 Base64 图片（${formatFileSize(choice.file.size)}）`;
+    toast(message, { iconName: 'check', duration: 2400 });
   }
 
   /* ---------------- 导出 ---------------- */
@@ -313,8 +340,13 @@ export function mountApp() {
         const info = await exportHtml({ markdown, theme: choice.theme, zip: choice.zip });
         toast(`已导出 ${info.filename}`, { iconName: 'check', duration: 2200 });
       } else {
-        await exportPdf({ markdown, theme: choice.theme });
-        toast('已打开打印面板，选择「另存为 PDF」', { iconName: 'info', duration: 3000 });
+        await exportPdf({
+          markdown,
+          theme: choice.theme,
+          header: choice.header,
+          footer: choice.footer,
+        });
+        toast('打印面板已打开：目的地选「另存为 PDF」即可保存', { iconName: 'info', duration: 3200 });
       }
     } catch (error) {
       console.error('[export]', error);

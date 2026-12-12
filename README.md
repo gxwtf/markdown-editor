@@ -49,16 +49,21 @@ npm run serve        # http://127.0.0.1:4173/
 | --- | --- | --- |
 | Markdown | `.md` | `.md` + `images/` |
 | HTML | 单文件，图片内嵌为 data URL | `index.html` + `images/` |
-| PDF | 打开打印面板，选「另存为 PDF」 | — |
+| PDF | 打开打印面板，目的地默认「另存为 PDF」（也可直接打印） | — |
 
 HTML / PDF 可选 4 套样式：**纯文本+预览风格**（本站预览排版）、**所见即所得风格**（Crepe frame 的宽松排版）、**GitHub 风格**、**VS Code 风格**（深色）。公式会带上 KaTeX 样式（字体走 CDN，离线时降级为系统字体）。
 
+PDF 的**页眉（文档标题）/ 页脚（页码）**各自可选，通过 `@page` 规则实现；浏览器自带的页眉页脚请在打印面板「更多设置」里关闭。
+
 ## 插入图片
 
-功能区「图片」支持两种方式：
+功能区「图片」提供三种来源：
 
-1. **图床链接**：提示已内置——「如果想要使用链接，请先将图片上传到任意图床。」
-2. **本地图片**：选文件后按相对路径 `images/xxx.png` 写入 Markdown，图片本身存在 IndexedDB 里；预览与所见即所得用 objectURL 还原，导出时打进 ZIP（单文件 HTML 则内嵌为 data URL）。
+![插入图片](_temp/l-image-base64.png)
+
+1. **图床链接**：提示「如果想要使用链接，请先将图片上传到任意图床。」
+2. **本地文件**：按相对路径 `images/xxx.png` 写入，图片存 IndexedDB；预览/编辑器用 objectURL 还原，导出时打进 ZIP（单文件 HTML 内嵌 data URL）。
+3. **Base64 内嵌**：图片直接写进 Markdown（`![alt](data:image/png;base64,…)`），单文件即可分享，但体积约为原图的 1.37 倍——弹窗里会显示估算大小。
 
 ## 样式来源
 
@@ -112,14 +117,6 @@ src/styles/content.css      正文排版、CodeMirror 主题、Crepe 变量覆�
 assets/                     构建产物（app.js / app.css / KaTeX woff2 字体）
 _temp/                      临时文件（gitignore）
 ```
-
-## 关于字体：需要额外上传吗
-
-**不需要额外上传任何字体文件**，但 `assets/KaTeX_*.woff2` 要跟着一起部署。
-
-- 界面正文用的是**系统字体**（`-apple-system`、PingFang SC、微软雅黑…），由访问者的操作系统提供，零上传、零请求。
-- 唯一的自带字体是 LaTeX 公式用的 **KaTeX 字体**：20 个 woff2，共约 250KB，由 `assets/app.css` 以相对路径 `url("./KaTeX_xxx.woff2")` 引用。**只要部署时把整个 `assets/` 目录一起传上去就行**，不用单独配置字体服务。
-- 如果站点不用 LaTeX，可以把 Crepe 的 Latex 特性关掉，这些字体和 katex 代码就不会出现在构建产物里。
 
 ## 一点评估：为什么用 Milkdown Crepe
 
