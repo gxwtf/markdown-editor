@@ -86,7 +86,6 @@ export function mountApp() {
   /* ---------------- 外观 ---------------- */
   initTheme();
   hydrateIcons();
-  els.brandMark.innerHTML = icon('logo', 26);
 
   const paintThemeButton = () => {
     const dark = getTheme() === 'dark';

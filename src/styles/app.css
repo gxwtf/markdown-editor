@@ -76,9 +76,12 @@ svg {
   flex: 0 0 auto;
 }
 
-.brand-mark svg {
+/* 与 gxwtf.cn 一致：直接用站点图标，圆角 8px（32px 下）等比例缩到 26px */
+.brand-mark img {
+  display: block;
   width: 26px;
   height: 26px;
+  border-radius: 6.5px;
 }
 
 .brand-title {

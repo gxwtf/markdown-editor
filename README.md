@@ -1,6 +1,6 @@
-# 广学五题坊 · Markdown 编辑器
+# 广学五题坊 | Markdown 编辑器
 
-给 gxwtf.cn 做的纯静态 Markdown 编辑器：**纯文本（语法高亮）+ 预览** 与 **所见即所得（Word 式排版）** 双模式，可保存到浏览器、导出 Markdown / HTML / PDF。
+静态 Markdown 编辑器：**纯文本（语法高亮）+ 预览** 与 **所见即所得（Word 式排版）** 双模式，可保存到浏览器、导出 Markdown / HTML / PDF。
 
 ## 快速开始
 
