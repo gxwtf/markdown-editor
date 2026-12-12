@@ -1,4 +1,6 @@
 node_modules/
 _temp/
+.pnpm-store/
+assets/
 
 start.bat
