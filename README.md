@@ -1,6 +1,6 @@
 # 广学五题坊 | Markdown 编辑器
 
-静态 Markdown 编辑器：**纯文本（语法高亮）+ 预览**、**所见即所得（Word 式排版）** 与 **纯预览** 三模式，可保存到浏览器、导出 Markdown / HTML / PDF。
+静态 Markdown 编辑器：电脑端 **纯文本（语法高亮）+ 预览** 与 **所见即所得（Word 式排版）**。可保存到浏览器、导出 Markdown / HTML / PDF。
 
 ## 快速开始
 
@@ -20,9 +20,9 @@ rm -rf assets && pnpm install && pnpm build
 
 ## 功能
 
-- 三模式：CodeMirror 6 源码编辑 + remark 实时预览；Milkdown Crepe 所见即所得；纯预览只读全屏阅读
-- 分屏：横屏左右、竖屏上下，分隔条可拖动
-- 手机 / 竖屏：模式切换改为文字按钮、操作按钮缩小并自动换行，正文与输入区按 16px 适配，宽表格 / 代码块在内部横向滚动
+- 模式：CodeMirror 6 源码编辑 + remark 实时预览；Milkdown Crepe 所见即所得。
+- 分屏：电脑端左右分屏（大屏竖屏时上下分屏），分隔条可拖动；窄屏改由模式切换切换源码 / 预览
+- 手机 / 竖屏：模式切换改为文字按钮并拆出独立的「预览」、操作按钮缩小并自动换行，正文与输入区按 16px 适配，宽表格 / 代码块在内部横向滚动
 - 保存：`localStorage` 自动保存 + `Ctrl+S`，刷新恢复（含编辑模式）
 - 导出：Markdown / HTML / PDF，HTML & PDF 可选 4 套样式（本站预览 / 所见即所得 / GitHub / VS Code）
 - 查找：纯文本用 CodeMirror 搜索面板，所见即所得用浮动查找栏

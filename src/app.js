@@ -51,6 +51,11 @@ const HELP_HTML = `
   </ul>`;
 
 export function mountApp() {
+  // 与样式里的窄屏 / 竖屏断点保持一致：命中时手机端把源码和预览拆成两个模式
+  const COMPACT_QUERY = '(max-width: 720px), (max-width: 1024px) and (max-aspect-ratio: 1/1)';
+  const compactLayout = window.matchMedia(COMPACT_QUERY);
+  const isCompactLayout = () => compactLayout.matches;
+
   const els = {
     body: document.body,
     brandMark: $('#brandMark'),
@@ -70,8 +75,10 @@ export function mountApp() {
   };
 
   const saved = loadDoc();
+  const savedMode = saved?.mode || 'text';
   const state = {
-    mode: saved?.mode || 'text',
+    // 电脑端没有单独的预览模式，恢复为“纯文本 + 预览”分屏
+    mode: !isCompactLayout() && savedMode === 'preview' ? 'text' : savedMode,
     markdown: saved?.markdown ?? SAMPLE_DOC,
     wysiwyg: null,
     switching: false,
@@ -371,7 +378,9 @@ export function mountApp() {
     );
   }
 
-  async function setMode(mode) {
+  async function setMode(requestedMode, { focus = true } = {}) {
+    // 电脑端没有独立的预览模式，强制回到“纯文本 + 预览”
+    const mode = requestedMode === 'preview' && !isCompactLayout() ? 'text' : requestedMode;
     if (state.mode === mode || state.switching) return;
     state.switching = true;
 
@@ -400,7 +409,7 @@ export function mountApp() {
         } else {
           state.wysiwyg.setMarkdown(markdown);
         }
-        state.wysiwyg.focus();
+        if (focus) state.wysiwyg.focus();
         onFormat(state.wysiwyg.getFormat());
       } else if (mode === 'text') {
         state.mode = 'text';
@@ -411,7 +420,7 @@ export function mountApp() {
         textEditor.setMarkdown(markdown);
         textEditor.requestMeasure();
         renderPreviewNow(markdown);
-        textEditor.focus();
+        if (focus) textEditor.focus();
         onFormat(textEditor.getFormat());
       } else {
         // 预览：只读的全屏渲染视图
@@ -487,9 +496,22 @@ export function mountApp() {
     });
   }
 
+  /** 从窄屏切回电脑端时，独立的预览模式合并回“纯文本 + 预览”分屏 */
+  function syncModeWithLayout() {
+    if (!isCompactLayout() && state.mode === 'preview') {
+      setMode('text', { focus: false });
+    }
+  }
+
+  const onLayoutChange = () => {
+    updateModeSwitch();
+    syncModeWithLayout();
+  };
+
   initSplitter();
   updateModeSwitch();
-  window.addEventListener('resize', updateModeSwitch);
+  window.addEventListener('resize', onLayoutChange);
+  compactLayout.addEventListener?.('change', onLayoutChange);
 
   /* ---------------- 快捷键 ---------------- */
   document.addEventListener('keydown', (event) => {

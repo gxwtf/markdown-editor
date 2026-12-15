@@ -332,6 +332,12 @@ svg {
   height: 15px;
 }
 
+/* 电脑 / 宽屏沿用原来的“纯文本 + 预览”和“所见即所得”两种模式；
+   独立的「预览」只属于窄屏 / 竖屏，在下面的媒体查询里显示 */
+#modeSwitch [data-mode="preview"] {
+  display: none;
+}
+
 /* ------------------------------------------------------------
    工作区 / 分屏
    ------------------------------------------------------------ */
@@ -981,6 +987,21 @@ kbd {
    ------------------------------------------------------------ */
 /* 手机，以及 ≤1024px 的竖屏窗口（平板 / 窄高的桌面窗口） */
 @media (max-width: 720px), (max-width: 1024px) and (max-aspect-ratio: 1/1) {
+  #modeSwitch [data-mode="preview"] {
+    display: inline-flex;
+  }
+
+  /* 窄屏 / 竖屏：纯文本只显示源码，预览拆成单独的模式 */
+  body[data-mode="text"] .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  body[data-mode="text"] .pane--preview,
+  body[data-mode="text"] .splitter {
+    display: none;
+  }
+
   .ribbon {
     /* 模式切换独占一行靠右，操作按钮在下面换行排列 */
     flex-wrap: wrap;
