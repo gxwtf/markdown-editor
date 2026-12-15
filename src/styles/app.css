@@ -13,6 +13,12 @@ body {
   height: 100%;
 }
 
+html {
+  /* 避免 iOS 横屏时自动放大字号 */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   font-family: var(--font-ui);
@@ -38,9 +44,18 @@ body[data-dragging="true"] {
 
 .app {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   height: 100dvh;
   min-height: 0;
+  /* 刘海屏安全区：内容不贴边，也不把页面撑宽 */
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  background: var(--surface);
+}
+
+.app > * {
+  min-width: 0;
 }
 
 svg {
@@ -57,6 +72,7 @@ svg {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  min-width: 0;
   height: 58px;
   padding: 0 18px;
   background: var(--surface);
@@ -76,12 +92,19 @@ svg {
   flex: 0 0 auto;
 }
 
-/* 与 gxwtf.cn 一致：直接用站点图标，圆角 8px（32px 下）等比例缩到 26px */
+/* 与 gxwtf.cn 一致：站点头部 32px、圆角 8px；≤800px 时缩为 27px */
 .brand-mark img {
   display: block;
-  width: 26px;
-  height: 26px;
-  border-radius: 6.5px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+@media (max-width: 800px) {
+  .brand-mark img {
+    width: 27px;
+    height: 27px;
+  }
 }
 
 .brand-title {
@@ -164,6 +187,7 @@ svg {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   height: 56px;
   padding: 0 12px 0 14px;
   background: var(--surface);
@@ -178,6 +202,8 @@ svg {
   height: 100%;
   overflow-x: auto;
   overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -325,6 +351,10 @@ body[data-mode="wysiwyg"] .workspace {
   grid-template-columns: minmax(0, 1fr);
 }
 
+body[data-mode="preview"] .workspace {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 body[data-mode="wysiwyg"] .pane--source,
 body[data-mode="wysiwyg"] .pane--preview,
 body[data-mode="wysiwyg"] .splitter {
@@ -333,6 +363,21 @@ body[data-mode="wysiwyg"] .splitter {
 
 body[data-mode="text"] .pane--wysiwyg {
   display: none;
+}
+
+body[data-mode="preview"] .pane--source,
+body[data-mode="preview"] .pane--wysiwyg,
+body[data-mode="preview"] .splitter {
+  display: none;
+}
+
+/* 预览模式只保留模式切换，不显示编辑操作 */
+body[data-mode="preview"] .ribbon__strip {
+  display: none;
+}
+
+body[data-mode="preview"] .ribbon {
+  justify-content: flex-end;
 }
 
 /* 竖屏 / 窄屏：上下分屏 */
@@ -448,6 +493,7 @@ body[data-mode="text"] .pane--wysiwyg {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-width: 0;
   height: 32px;
   padding: 0 16px;
   border-top: 1px solid var(--line);
@@ -933,44 +979,167 @@ kbd {
 /* ------------------------------------------------------------
    响应式收敛
    ------------------------------------------------------------ */
-@media (max-width: 720px) {
+/* 手机，以及 ≤1024px 的竖屏窗口（平板 / 窄高的桌面窗口） */
+@media (max-width: 720px), (max-width: 1024px) and (max-aspect-ratio: 1/1) {
   .ribbon {
-    gap: 6px;
-    height: 52px;
-    padding: 0 8px;
+    /* 模式切换独占一行靠右，操作按钮在下面换行排列 */
+    flex-wrap: wrap;
+    gap: 5px 6px;
+    height: auto;
+    padding: 6px 8px 7px;
   }
 
   .ribbon__modes {
+    order: 1;
+    flex: 1 1 100%;
+    justify-content: flex-end;
     gap: 0;
-    padding-left: 6px;
+    padding-left: 0;
+  }
+
+  .ribbon__strip {
+    order: 2;
+    flex: 1 1 100%;
+    height: auto;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    column-gap: 2px;
+    row-gap: 3px;
+    overflow: visible;
+  }
+
+  /* 手机上让按钮逐个换行，而不是按组整块掉到下一行 */
+  .rgroup {
+    display: contents;
   }
 
   .segmented__btn {
-    padding: 0 9px;
+    padding: 0 10px;
+    font-size: 14px;
   }
 
-  .segmented__label {
+  /* 窄屏只显示文字，三个模式一眼看清 */
+  .segmented__icon {
     display: none;
   }
 
-  .segmented__icon svg {
+  .segmented__label {
+    display: inline;
+  }
+
+  .icon-btn,
+  .ribbon-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .icon-btn svg,
+  .ribbon-btn svg {
     width: 16px;
     height: 16px;
+  }
+
+  .select-wrap select {
+    height: 30px;
+    min-width: 92px;
+    padding: 0 26px 0 9px;
+    /* 16px 以下 iOS 聚焦会放大页面 */
+    font-size: 16px;
+  }
+
+  .select-wrap__chev {
+    right: 7px;
+  }
+
+  .topbar {
+    height: 52px;
+    padding: 0 12px;
+  }
+
+  .topbar__lead {
+    gap: 8px;
   }
 
   .pane {
     grid-template-rows: 34px minmax(0, 1fr);
   }
 
+  .pane__head {
+    font-size: 12.5px;
+  }
+
   .workspace {
     padding: 8px;
+  }
+
+  .statusbar {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    height: auto;
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  .dialog-backdrop {
+    padding: 12px;
+  }
+
+  .dialog {
+    padding: 16px;
+  }
+
+  .dialog__input,
+  .dialog__file,
+  .find-bar__input,
+  .cm-panel input {
+    font-size: 16px;
+  }
+
+  .find-bar {
+    left: 8px;
+    right: 8px;
+  }
+
+  .find-bar__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+  }
+
+  .toast-stack {
+    width: max-content;
+    max-width: calc(100vw - 24px);
+  }
+
+  .toast {
+    max-width: 100%;
   }
 }
 
 @media (max-width: 480px) {
-  .topbar {
-    height: 52px;
-    padding: 0 12px;
+  .ribbon-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .ribbon-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .segmented__btn {
+    padding: 0 8px;
+  }
+
+  .select-wrap select {
+    min-width: 84px;
+    padding: 0 22px 0 8px;
+  }
+
+  .select-wrap__chev {
+    right: 5px;
   }
 
   #statusMode {
@@ -978,6 +1147,37 @@ kbd {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+}
+
+/* 极窄屏（320px 一类）：再收一点间距，保证操作按钮仍然只占两排 */
+@media (max-width: 360px) {
+  .ribbon__strip {
+    column-gap: 0;
+  }
+
+  .ribbon-btn {
+    width: 27px;
+    height: 27px;
+  }
+
+  .ribbon-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .select-wrap select {
+    min-width: 0;
+    padding: 0 18px 0 4px;
+  }
+
+  .select-wrap__chev {
+    right: 3px;
+  }
+
+  .select-wrap__chev svg {
+    width: 12px;
+    height: 12px;
   }
 }
 

@@ -2,7 +2,7 @@
   "name": "gxwtf-markdown-editor",
   "version": "1.0.0",
   "private": true,
-  "description": "广学五题坊 Markdown 编辑器：纯文本 + 预览、所见即所得双模式静态页面",
+  "description": "广学五题坊 Markdown 编辑器：纯文本 + 预览、所见即所得、纯预览三模式静态页面",
   "type": "module",
   "scripts": {
     "icons": "node scripts/build-icons.mjs",

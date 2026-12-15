@@ -8,9 +8,10 @@ export function loadDoc() {
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (typeof data?.markdown !== 'string') return null;
+    const mode = data.mode === 'wysiwyg' || data.mode === 'preview' ? data.mode : 'text';
     return {
       markdown: data.markdown,
-      mode: data.mode === 'wysiwyg' ? 'wysiwyg' : 'text',
+      mode,
       savedAt: Number(data.savedAt) || 0,
       version: data.version || VERSION,
     };

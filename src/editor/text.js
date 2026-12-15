@@ -45,7 +45,7 @@ const editorTheme = EditorView.theme({
     height: '100%',
     backgroundColor: 'var(--surface)',
     color: 'var(--text)',
-    fontSize: '13.2px',
+    fontSize: 'var(--editor-font-size, 13.2px)',
   },
   '&.cm-focused': { outline: 'none' },
   '.cm-scroller': {

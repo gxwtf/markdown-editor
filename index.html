@@ -5,8 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <title>Markdown编辑器 | 广学五题坊</title>
-    <meta name="description" content="广学五题坊 Markdown 编辑器：纯文本（语法高亮）+ 预览，以及像 Word 一样的所见即所得两种编辑模式。" />
-    <link rel="icon" href="./icons/logo.png" type="image/png" />
+    <meta name="description" content="广学五题坊 Markdown 编辑器：纯文本（语法高亮）+ 预览、所见即所得（Word 式排版）与纯预览三种模式。" />
+    <link rel="icon" href="./icons/favicon.ico" sizes="any" type="image/x-icon" />
+    <link rel="icon" href="./icons/logo.png" type="image/png" sizes="192x192" />
+    <link rel="icon" href="./icons/icon-512.png" type="image/png" sizes="512x512" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" sizes="180x180" />
     <link rel="stylesheet" href="./assets/app.css" />
   </head>
   <body data-mode="text">
@@ -15,7 +18,7 @@
       <header class="topbar">
         <div class="topbar__lead">
           <span class="brand-mark" id="brandMark" aria-hidden="true">
-            <img src="./icons/logo.png" alt="" width="26" height="26" />
+            <img src="./icons/logo.png" alt="" width="32" height="32" />
           </span>
           <h1 class="brand-title">Markdown编辑器</h1>
         </div>
@@ -37,6 +40,10 @@
             <button class="segmented__btn" type="button" role="tab" data-mode="wysiwyg" aria-selected="false">
               <span class="segmented__icon" data-icon="pen-line"></span>
               <span class="segmented__label">所见即所得</span>
+            </button>
+            <button class="segmented__btn" type="button" role="tab" data-mode="preview" aria-selected="false">
+              <span class="segmented__icon" data-icon="eye"></span>
+              <span class="segmented__label">预览</span>
             </button>
           </div>
         </div>

@@ -9,6 +9,7 @@
   height: 100%;
   overflow: auto;
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
@@ -37,7 +38,7 @@
   color: var(--text);
   font-size: 15px;
   line-height: 1.78;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .md-body > :first-child {
@@ -156,6 +157,8 @@
   margin: 1.1em 0;
   padding: 14px 16px;
   overflow: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--code-bg);
@@ -173,8 +176,10 @@
 .md-body table {
   display: block;
   width: 100%;
+  max-width: 100%;
   margin: 1.15em 0;
   overflow: auto;
+  -webkit-overflow-scrolling: touch;
   border-collapse: collapse;
   font-size: 0.94em;
 }
@@ -313,6 +318,7 @@
   padding: 0.2em 0;
   overflow-x: auto;
   overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* 代码高亮（highlight.js 类名） */
@@ -386,7 +392,7 @@
   background: var(--surface);
   color: var(--text);
   font-family: var(--font-mono);
-  font-size: 13.2px;
+  font-size: var(--editor-font-size, 13.2px);
 }
 
 .cm-editor.cm-focused {
@@ -397,6 +403,8 @@
   overflow: auto;
   padding-bottom: 45vh;
   line-height: 1.78;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
@@ -478,6 +486,37 @@
   font-family: inherit;
 }
 
+.cm-panel .cm-button {
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background-color: var(--surface);
+  background-image: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.cm-panel .cm-button:hover {
+  background-color: var(--hover);
+}
+
+.cm-panel .cm-button[name="close"] {
+  padding: 2px 6px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.cm-panel label {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.cm-panel input[type="checkbox"] {
+  accent-color: var(--brand);
+}
+
 .cm-searchMatch {
   border-radius: 3px;
   background: var(--brand-soft);
@@ -491,6 +530,8 @@
   height: 100%;
   min-height: 0;
   overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   background: var(--surface);
   scrollbar-width: thin;
 }
@@ -507,6 +548,8 @@
 }
 
 .milkdown {
+  max-width: 100%;
+  min-width: 0;
   --crepe-color-background: var(--surface);
   --crepe-color-on-background: var(--text);
   --crepe-color-surface: var(--surface-2);
@@ -535,6 +578,7 @@
 
 .milkdown .ProseMirror {
   max-width: 820px;
+  min-width: 0;
   margin: 0 auto;
   padding: 34px 34px 160px;
   color: var(--text);
@@ -683,4 +727,99 @@
 
 .milkdown .ProseMirror sup[data-type="footnote_reference"]:hover {
   text-decoration: underline;
+}
+
+/* ------------------------------------------------------------
+   四、手机 / 窄屏：字号和留白按阅读尺寸收敛
+   ------------------------------------------------------------ */
+/* 手机，以及 ≤1024px 的竖屏窗口（平板 / 窄高的桌面窗口） */
+@media (max-width: 720px), (max-width: 1024px) and (max-aspect-ratio: 1/1) {
+  :root {
+    /* 编辑器正文不低于 16px，避免 iOS 聚焦输入区时自动放大页面 */
+    --editor-font-size: 16px;
+  }
+
+  .md-body {
+    padding: 20px 16px 44px;
+    font-size: 16px;
+    line-height: 1.75;
+  }
+
+  .md-body h1 {
+    font-size: 1.7em;
+  }
+
+  .md-body h2 {
+    font-size: 1.36em;
+  }
+
+  .md-body pre {
+    padding: 12px;
+    border-radius: 8px;
+  }
+
+  .md-body pre code {
+    font-size: 13.5px;
+  }
+
+  .md-body th,
+  .md-body td {
+    padding: 6px 10px;
+    /* 多列表格保持可读列宽，超出时在表格内部左右滑动 */
+    min-width: 6.5em;
+  }
+
+  .md-body blockquote {
+    padding-left: 12px;
+  }
+
+  .cm-editor {
+    font-size: var(--editor-font-size, 16px);
+  }
+
+  /* 用更高优先级覆盖 CodeMirror 运行时注入主题里的内边距 */
+  .cm-host .cm-editor .cm-content {
+    padding: 12px 0 0;
+  }
+
+  .cm-host .cm-editor .cm-line {
+    padding: 0 14px 0 10px;
+  }
+
+  .cm-host .cm-editor .cm-scroller {
+    /* 上下分屏时面板本身不高，用固定留白，避免 vh 留白把搜索面板顶出可视区 */
+    padding-bottom: 96px;
+    line-height: 1.72;
+  }
+
+  .cm-host .cm-editor .cm-lineNumbers .cm-gutterElement {
+    min-width: 32px;
+    padding: 0 6px 0 8px;
+    font-size: 11.5px;
+  }
+
+  .cm-host .cm-editor .cm-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+  }
+
+  .cm-host .cm-editor .cm-search br {
+    display: none;
+  }
+
+  .cm-host .cm-editor .cm-search input {
+    font-size: 16px;
+  }
+
+  .milkdown {
+    --crepe-base-font-size: 16px;
+  }
+
+  .milkdown .ProseMirror {
+    padding: 20px 16px 120px;
+    font-size: 16px;
+    line-height: 1.75;
+  }
 }

@@ -113,14 +113,19 @@ export function mountApp() {
   /* ---------------- 状态栏 / 保存状态 ---------------- */
   function currentMarkdown() {
     if (state.mode === 'wysiwyg' && state.wysiwyg) return state.wysiwyg.getMarkdown();
-    if (textEditor) return textEditor.getMarkdown();
+    if (state.mode === 'text' && textEditor) return textEditor.getMarkdown();
     return state.markdown;
   }
 
   function updateStatus(markdown = currentMarkdown()) {
     const stats = countStats(markdown);
     els.statusCounts.textContent = `${stats.words} 字 · ${stats.chars} 字符 · ${stats.lines} 行`;
-    els.statusMode.textContent = state.mode === 'text' ? '纯文本模式' : '所见即所得模式';
+    els.statusMode.textContent =
+      state.mode === 'text'
+        ? '纯文本模式'
+        : state.mode === 'wysiwyg'
+          ? '所见即所得模式'
+          : '预览模式';
   }
 
   function updateSaveState(pending = false) {
@@ -371,9 +376,11 @@ export function mountApp() {
     state.switching = true;
 
     try {
+      // 切换前先把当前模式的文档收拢到 state，再分发到目标视图
+      const markdown = currentMarkdown();
+      state.markdown = markdown;
+
       if (mode === 'wysiwyg') {
-        const markdown = textEditor.getMarkdown();
-        state.markdown = markdown;
         state.mode = 'wysiwyg';
         els.body.dataset.mode = 'wysiwyg';
         updateModeSwitch();
@@ -395,9 +402,7 @@ export function mountApp() {
         }
         state.wysiwyg.focus();
         onFormat(state.wysiwyg.getFormat());
-      } else {
-        const markdown = state.wysiwyg ? state.wysiwyg.getMarkdown() : state.markdown;
-        state.markdown = markdown;
+      } else if (mode === 'text') {
         state.mode = 'text';
         els.body.dataset.mode = 'text';
         updateModeSwitch();
@@ -408,6 +413,13 @@ export function mountApp() {
         renderPreviewNow(markdown);
         textEditor.focus();
         onFormat(textEditor.getFormat());
+      } else {
+        // 预览：只读的全屏渲染视图
+        state.mode = 'preview';
+        els.body.dataset.mode = 'preview';
+        updateModeSwitch();
+        closeFind();
+        renderPreviewNow(markdown);
       }
       updateStatus();
       updateSaveState();
@@ -416,6 +428,8 @@ export function mountApp() {
       state.mode = 'text';
       els.body.dataset.mode = 'text';
       updateModeSwitch();
+      textEditor.setMarkdown(state.markdown);
+      renderPreviewNow(state.markdown);
       toast('所见即所得模式加载失败，已回到纯文本模式', { iconName: 'info', duration: 2600 });
     } finally {
       state.switching = false;
@@ -497,11 +511,12 @@ export function mountApp() {
   // 先等本地图片从 IndexedDB 读回来，再渲染预览/进所见即所得，避免相对路径图片显示不出来
   initAssets().then(() => {
     renderPreviewNow(currentMarkdown());
-    if (state.mode === 'wysiwyg') {
+    if (state.mode !== 'text') {
+      const initialMode = state.mode;
       state.mode = 'text';
       els.body.dataset.mode = 'text';
       updateModeSwitch();
-      setMode('wysiwyg');
+      setMode(initialMode);
     }
   });
 
