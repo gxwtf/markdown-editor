@@ -6,13 +6,13 @@
 
 ```bash
 pnpm install
-pnpm build      # 生成 src/icons.generated.js + assets/app.js + assets/app.css
+pnpm build      # 生成 src/icons.generated.js + assets/app.js + assets/app.css，并复制到 dist/ 供 gxdeploy 部署
 pnpm serve      # http://127.0.0.1:4173/
 ```
 
 **构建产物 `assets/` 不进仓库**，clone 后必须先 `pnpm build` 才能打开页面（IIFE 打包，构建完直接双击 `index.html` 也能用）。改源码时 `pnpm dev` 会 watch 重打包。
 
-部署同理，构建后把整个目录传上去即可（构建是逐字节可复现的，同一份源码产出一致）：
+部署由 `gxdeploy`（`project.sh deploy gxmarkdown`）完成：它会在隔离副本里执行 `pnpm build`，把 `dist/` 快照后同步到线上（构建是逐字节可复现的，同一份源码产出一致）：
 
 ```bash
 rm -rf assets && pnpm install && pnpm build

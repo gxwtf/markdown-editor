@@ -5,6 +5,7 @@
 import * as esbuild from 'esbuild';
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
+import { cpSync, mkdirSync, rmSync } from 'node:fs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const watch = process.argv.includes('--watch');
@@ -50,7 +51,18 @@ if (watch) {
 } else {
   await esbuild.build(options);
   await pruneLegacyFonts(path.join(root, 'assets'));
-  console.log('[build] assets/app.js + assets/app.css 已生成');
+  await buildDist();
+  console.log('[build] assets/app.js + assets/app.css 已生成，并输出部署目录 dist/');
+}
+
+/** 生成给 gxdeploy 静态部署使用的 dist/（index.html + icons/ + assets/）。 */
+function buildDist() {
+  const dist = path.join(root, 'dist');
+  rmSync(dist, { recursive: true, force: true });
+  mkdirSync(dist, { recursive: true });
+  for (const item of ['index.html', 'icons', 'assets']) {
+    cpSync(path.join(root, item), path.join(dist, item), { recursive: true });
+  }
 }
 
 /**
