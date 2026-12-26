@@ -10,9 +10,11 @@ import { editorViewCtx } from '@milkdown/kit/core';
 import { $remark } from '@milkdown/kit/utils';
 import { undo as pmUndo, redo as pmRedo } from '@milkdown/kit/prose/history';
 import remarkGemoji from 'remark-gemoji';
+import { remarkGFMPlugin } from '@milkdown/kit/preset/gfm';
 import { CODE_LANGUAGES } from './languages.js';
 import { videoPlugins } from './video-node.js';
 import { mathPlugins } from './math-node.js';
+import { subSupPlugins } from './subsup-node.js';
 import { emojiToShortcodes } from '../emoji.js';
 import { resolveAsset } from '../assets.js';
 
@@ -92,9 +94,14 @@ export async function createWysiwyg({ host, value = '', onChange, onFormat }) {
     },
   });
 
-  // 追加 remark 插件：emoji 短代码、视频链接、行间公式
+  // 关闭 GFM 单波浪号删除线（否则 H~2~O 会被解析成删除线并序列化为 H~~2~~O）
+  crepe.editor.config((ctx) => {
+    ctx.set(remarkGFMPlugin.options.key, { singleTilde: false });
+  });
+
+  // 追加 remark 插件：emoji 短代码、视频链接、行间公式、上下标兼容语法
   crepe.editor.use(gemojiRemark);
-  [...videoPlugins, ...mathPlugins].forEach((plugin) => crepe.editor.use(plugin));
+  [...videoPlugins, ...mathPlugins, ...subSupPlugins].forEach((plugin) => crepe.editor.use(plugin));
 
   await crepe.create();
 

@@ -14,6 +14,7 @@ const COMMON = `
     margin: 1.5em 0 .6em; font-weight: %HEADW%; line-height: 1.3; color: %HEAD% ;
   }
   .markdown-body p { margin: 0 0 1em; }
+  .markdown-body .md-center { display: block; text-align: center; }
   .markdown-body a { color: %LINK%; text-decoration: none; }
   .markdown-body a:hover { text-decoration: underline; }
   .markdown-body strong { font-weight: 650; color: %STRONG%; }

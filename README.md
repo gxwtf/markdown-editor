@@ -31,7 +31,9 @@ rm -rf assets && pnpm install && pnpm build
 
 ## Markdown 语法
 
-GFM（表格、删除线、任务列表、自动链接、脚注）、标题锚点、emoji 短代码 `:smile:`、LaTeX（`$…$` / `$$…$$`）、视频嵌入（独占一行的 YouTube / Bilibili 链接或 `.mp4` 直链）、标题 1–6。以上两种模式都支持。
+GFM（表格、双波浪号删除线、任务列表、自动链接、脚注）、标题锚点、emoji 短代码 `:smile:`、LaTeX（`$…$` / `$$…$$`）、旧 pandoc 兼容的 `~下标~` / `^上标^`（如 `H~2~O`、`Fe^3+^`）、视频嵌入（独占一行的 YouTube / Bilibili 链接或 `.mp4` 直链）、标题 1–6，以及白名单清洗后的常见原始 HTML（`<center>`、`<u>`、`<sub>`、`<sup>` 等）。以上两种模式都支持。
+
+> 上下标内容限定为公式类字符（不能包含空白、中文、全角标点或常见句读），避免同一行多个字面量 `~`（如「1~2分，3~4秒」）被误判为跨词下标。所见即所得中 `~x~` / `^x^` 显示为真正的 `<sub>` / `<sup>`，往返源码保持不变。
 
 代码块语言：JS/TS、Python、C、C++、C#、HTML、CSS、JSON、SQL、YAML、XML、Markdown（改 `src/editor/languages.js`）。
 
@@ -58,7 +60,7 @@ src/app.js              装配：模式、分屏、保存/导出/查找
 src/markdown.js         remark 流水线（gfm / gemoji / math / 视频 / 锚点 / katex / sanitize）
 src/editor/text.js      CodeMirror 6 编辑器与命令
 src/editor/wysiwyg.js   Milkdown Crepe 编辑器与命令映射
-src/editor/*-node.js    视频 / 行间公式的自定义节点
+src/editor/*-node.js    视频 / 行间公式 / 上下标的 Milkdown 自定义节点或 mark
 src/export/             主题、HTML 生成、zip、打印
 src/styles/             令牌 / 外壳布局 / 正文排版
 scripts/                图标生成、esbuild 打包、静态服务器
@@ -69,7 +71,8 @@ assets/                 构建产物（gitignore，由 pnpm build 生成）
 
 - **Crepe 命令按名字调用**：Crepe 内置 bundle 与 `@milkdown/preset-*` 的命令 key 不是同一实例，用 key 对象查会抛 `Context not found`，必须 `commands.call('ToggleStrong', payload)`。
 - **追加 remark 插件用 `$remark()`**：直接 `ctx.update(remarkPluginsCtx)` 会晚于解析器创建，等于没生效。
-- **KaTeX 的 span/div 要放开 `className` 与 `style`**：它靠 `mord`/`vlist`/`mfrac` 和内联定位排版，只放行 `katex*` 会让公式塌成平文本。
+- **先 sanitize，再跑 highlight / KaTeX**：`rehype-raw` 展开的原始 HTML 先经 `rehypeSafeEmbeds` + `rehypeSanitizePolicies` + `rehype-sanitize` 清洗，之后才生成 highlight / KaTeX / 标题锚点；因此 KaTeX 的 `style` 是可信产物，sanitize schema 不再给用户 HTML 放开 `style`。
+- **GFM 单波浪号默认会吞掉 `H~2~O`**：阅读管线要设 `remarkGfm({ singleTilde: false })` + 自定义 `remarkSubSup`；Milkdown Crepe 也要关闭 `remarkGFMPlugin` 的 `singleTilde` 并注册 `subsup-node.js` 自定义 mark，否则 WYSIWYG 往返会把 `H~2~O` 改成 `H~~2~~O`。
 - **sanitize 要设 `clobberPrefix: ''`**：否则标题 id 被加前缀，锚点 href 对不上。
 - **面板用 `overflow: clip`**：`hidden` 的容器仍会被锚点跳转程序滚动，点脚注会让整块面板滚走。
 - **行间公式单独建了节点**：Crepe 会把 `$$…$$` 解析成 LaTeX 代码块，`math-node.js` 再转回数学块。

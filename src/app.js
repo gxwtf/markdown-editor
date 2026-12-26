@@ -47,6 +47,8 @@ const HELP_HTML = `
     <li><span>标题锚点</span><span>自动生成，悬停可见 #</span></li>
     <li><span>emoji</span><span><kbd>:smile:</kbd> <kbd>:book:</kbd></span></li>
     <li><span>行内公式 / 行间公式</span><span><kbd>$E=mc^2$</kbd> / <kbd>$$ … $$</kbd></span></li>
+    <li><span>上下标（兼容旧写法）</span><span><kbd>H~2~O</kbd> <kbd>Fe^3+^</kbd></span></li>
+    <li><span>原始 HTML</span><span><kbd>&lt;center&gt;</kbd> <kbd>&lt;u&gt;</kbd>（白名单）</span></li>
     <li><span>视频</span><span>独占一行的 YouTube / Bilibili 链接</span></li>
   </ul>`;
 
@@ -382,6 +384,13 @@ export function mountApp() {
     // 电脑端没有独立的预览模式，强制回到“纯文本 + 预览”
     const mode = requestedMode === 'preview' && !isCompactLayout() ? 'text' : requestedMode;
     if (state.mode === mode || state.switching) return;
+    if (mode === 'wysiwyg') {
+      const md = currentMarkdown();
+      const hasRawHtml = /<center|<u\b|<sub\b|<sup\b/i.test(md);
+      if (hasRawHtml && !window.confirm('当前文档包含原始 HTML 语法（如 <center>、<u>），所见即所得模式会原样保留标签但不会按富文本显示。仍要切换吗？')) {
+        return;
+      }
+    }
     state.switching = true;
 
     try {

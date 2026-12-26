@@ -45,6 +45,11 @@
   margin-top: 0;
 }
 
+.md-body .md-center {
+  display: block;
+  text-align: center;
+}
+
 .md-body h1,
 .md-body h2,
 .md-body h3,
@@ -602,6 +607,12 @@
 
 .milkdown .ProseMirror a {
   color: var(--brand);
+}
+
+.milkdown .ProseMirror sub,
+.milkdown .ProseMirror sup {
+  font-size: 0.78em;
+  line-height: 0;
 }
 
 .milkdown .ProseMirror code {
