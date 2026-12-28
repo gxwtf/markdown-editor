@@ -642,6 +642,24 @@
   color: var(--brand);
 }
 
+/* Crepe 的列表符号 / 任务复选框是自定义 SVG 图标，不适用 li::marker；
+   它默认用 --crepe-color-outline（暗色下是深灰、几乎看不见），这里统一成品牌红，
+   与预览区的 li::marker / accent-color 对齐。 */
+.milkdown .ProseMirror .milkdown-list-item-block li .label-wrapper {
+  color: var(--brand);
+}
+
+.milkdown .ProseMirror .milkdown-list-item-block li .label-wrapper svg {
+  fill: var(--brand);
+}
+
+/* Crepe 自带的行内公式会用 --crepe-color-primary（品牌红）着色，
+   而预览区公式继承正文颜色；这里改回正文色，避免整段公式变红。 */
+.milkdown .ProseMirror span[data-type="math_inline"],
+.milkdown .ProseMirror .md-math-node .katex {
+  color: var(--text);
+}
+
 .milkdown .ProseMirror img {
   border-radius: 8px;
   max-width: 100%;
