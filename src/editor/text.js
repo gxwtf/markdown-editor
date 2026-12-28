@@ -357,6 +357,27 @@ export function createTextEditor({ host, value = '', onChange, onFormat }) {
         scrollIntoView: true,
       });
     },
+    /** 给 AI 帮写用的上下文：选中内容 + 光标前后各一段（字符数限长，避免请求过大） */
+    getAIInput() {
+      const sel = view.state.selection.main;
+      const doc = view.state.doc;
+      const limit = 6000;
+      return {
+        selection: doc.sliceString(sel.from, sel.to).slice(0, 4000),
+        before: doc.sliceString(Math.max(0, sel.from - limit), sel.from),
+        after: doc.sliceString(sel.to, Math.min(doc.length, sel.to + limit)),
+      };
+    },
+    /** 把 AI 生成的内容插入到当前选区/光标位置（空选区即插入到光标处） */
+    insertAI(text) {
+      const sel = view.state.selection.main;
+      view.dispatch({
+        changes: { from: sel.from, to: sel.to, insert: text },
+        selection: { anchor: sel.from + text.length },
+        scrollIntoView: true,
+      });
+      view.focus();
+    },
     exec(command, payload) {
       const handler = COMMANDS[command];
       if (!handler) return false;

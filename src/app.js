@@ -13,6 +13,7 @@ import { openFind, closeFind } from './search.js';
 import { openExportDialog } from './export/dialog.js';
 import { exportHtml, exportMarkdown, exportPdf } from './export/index.js';
 import { openImageDialog } from './image-dialog.js';
+import { checkAiLogin, requestAiWrite, openAiDialog, showLoginRequiredDialog } from './ai.js';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -61,6 +62,7 @@ export function mountApp() {
   const els = {
     body: document.body,
     brandMark: $('#brandMark'),
+    aiBtn: $('#aiBtn'),
     themeBtn: $('#themeBtn'),
     helpBtn: $('#helpBtn'),
     ribbonStrip: $('#ribbonStrip'),
@@ -85,6 +87,9 @@ export function mountApp() {
     wysiwyg: null,
     switching: false,
     savedAt: saved?.savedAt || 0,
+    // AI 帮写结果不自动保存：置为 true 后，自动保存暂停，直到用户手动保存（按钮 / Ctrl+S）
+    manualSavePending: false,
+    aiBusy: false,
   };
 
   let textEditor = null;
@@ -157,6 +162,7 @@ export function mountApp() {
     const markdown = currentMarkdown();
     const ok = saveDoc(markdown, state.mode);
     state.savedAt = ok ? Date.now() : 0;
+    if (ok) state.manualSavePending = false;
     updateSaveState(!ok);
     if (!silent) {
       toast(ok ? '已保存到浏览器' : '保存失败：浏览器存储不可用', { iconName: ok ? 'check' : 'info' });
@@ -167,6 +173,8 @@ export function mountApp() {
   function scheduleSave() {
     window.clearTimeout(saveTimer);
     updateSaveState(true);
+    // 帮写插入后需用户手动保存，期间任何编辑也不触发自动保存，直到手动保存成功
+    if (state.manualSavePending) return;
     saveTimer = window.setTimeout(() => doSave(true), 800);
   }
 
@@ -336,6 +344,79 @@ export function mountApp() {
           ? '已插入本地图片（导出时可打包进 ZIP）'
           : `已插入 Base64 图片（${formatFileSize(choice.file.size)}）`;
     toast(message, { iconName: 'check', duration: 2400 });
+  }
+
+  /* ---------------- 广坊姬 AI 帮写 ---------------- */
+  async function handleAiWrite() {
+    if (state.aiBusy) return;
+    if (state.mode === 'preview') {
+      toast('请先切换到编辑模式再使用帮写', { iconName: 'info', duration: 2400 });
+      return;
+    }
+    const editor = state.mode === 'wysiwyg' ? state.wysiwyg : textEditor;
+    if (!editor || typeof editor.getAIInput !== 'function') return;
+
+    // 点击帮写按钮不应抢走编辑器的选区
+    state.aiBusy = true;
+    els.aiBtn.disabled = true;
+    try {
+      let login;
+      try {
+        login = await checkAiLogin();
+      } catch (error) {
+        toast(error?.message || '无法连接广学五题坊主站，请稍后重试', { iconName: 'info', duration: 2800 });
+        return;
+      }
+      if (!login.loggedIn) {
+        await showLoginRequiredDialog();
+        return;
+      }
+
+      const context = editor.getAIInput();
+      const result = await openAiDialog({
+        hasSelection: Boolean(context.selection.trim()),
+        request: ({ instruction, signal }) => requestAiWrite(
+          {
+            instruction,
+            selection: context.selection,
+            before: context.before,
+            after: context.after,
+            mode: state.mode,
+          },
+          { signal }
+        ),
+      });
+      if (!result) return;
+      if (result.loginRequired) {
+        await showLoginRequiredDialog();
+        return;
+      }
+      if (result.content) applyAiContent(result.content);
+    } finally {
+      state.aiBusy = false;
+      els.aiBtn.disabled = false;
+    }
+  }
+
+  function applyAiContent(text) {
+    const editor = state.mode === 'wysiwyg' ? state.wysiwyg : textEditor;
+    if (!editor || typeof editor.insertAI !== 'function') return;
+
+    // 关键：帮写完成后不自动保存，等用户手动保存（Ctrl+S / 保存按钮）
+    state.manualSavePending = true;
+    window.clearTimeout(saveTimer);
+    editor.insertAI(text);
+    state.markdown = currentMarkdown();
+    if (state.mode === 'text') schedulePreview(state.markdown);
+    updateStatus(state.markdown);
+    updateSaveState(true);
+    toast('帮写已插入，请手动保存', { iconName: 'check', duration: 2600 });
+  }
+
+  if (els.aiBtn) {
+    // 防止 mousedown 抢走编辑器焦点/选区（ProseMirror 与 CodeMirror 都受益）
+    els.aiBtn.addEventListener('mousedown', (event) => event.preventDefault());
+    els.aiBtn.addEventListener('click', handleAiWrite);
   }
 
   /* ---------------- 导出 ---------------- */
@@ -557,8 +638,12 @@ export function mountApp() {
     get text() {
       return textEditor;
     },
+    get wysiwyg() {
+      return state.wysiwyg;
+    },
     exec: execCommand,
     setMode,
     save: () => doSave(false),
+    ai: handleAiWrite,
   };
 }

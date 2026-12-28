@@ -7,7 +7,7 @@
  */
 import { Crepe } from '@milkdown/crepe';
 import { editorViewCtx } from '@milkdown/kit/core';
-import { $remark } from '@milkdown/kit/utils';
+import { $remark, insert as insertMarkdown } from '@milkdown/kit/utils';
 import { undo as pmUndo, redo as pmRedo } from '@milkdown/kit/prose/history';
 import remarkGemoji from 'remark-gemoji';
 import { remarkGFMPlugin } from '@milkdown/kit/preset/gfm';
@@ -226,6 +226,25 @@ export async function createWysiwyg({ host, value = '', onChange, onFormat }) {
     setMarkdown(markdown) {
       crepe.setMarkdown(markdown);
       scheduleFormat();
+    },
+    /** 给 AI 帮写用的上下文：ProseMirror 选区文本 + 光标前后纯文本（限长） */
+    getAIInput() {
+      const state = getView().state;
+      const { from, to, empty } = state.selection;
+      const selection = empty ? '' : state.doc.textBetween(from, to, '\n');
+      const before = state.doc.textBetween(0, from, '\n');
+      const after = state.doc.textBetween(to, state.doc.content.size, '\n');
+      return {
+        selection: selection.slice(0, 4000),
+        before: before.slice(-6000),
+        after: after.slice(0, 6000),
+      };
+    },
+    /** 用 Milkdown 的 Markdown 解析器把 AI 内容转成节点并替换当前选区/插入光标处 */
+    insertAI(text) {
+      editor.action(insertMarkdown(text, false));
+      scheduleFormat();
+      getView().focus();
     },
     exec,
     getFormat: () => readFormat(getView().state),
