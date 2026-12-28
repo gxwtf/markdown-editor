@@ -26,6 +26,7 @@ rm -rf assets && pnpm install && pnpm build
 - 保存：`localStorage` 自动保存 + `Ctrl+S`，刷新恢复（含编辑模式）
 - 导出：Markdown / HTML / PDF，HTML & PDF 可选 4 套样式（本站预览 / 所见即所得 / GitHub / VS Code）
 - 查找：纯文本用 CodeMirror 搜索面板，所见即所得用浮动查找栏
+- 广坊姬 AI 帮写（测试版）：顶部「帮写」按钮，纯文本 / 所见即所得两种模式都可用；按主站登录态放行（未登录时按钮仍在，点击提示先登录广学五题坊），不要求开启 AI 聊天；生成内容插入当前光标/选区后**不自动保存**，需手动点击保存或 `Ctrl+S`（主站接口：`GET/POST https://gxwtf.cn/api/markdown-editor/*`）
 - 图片：图床链接 / 本地文件（相对路径 + ZIP 打包）/ Base64 内嵌
 - 深浅色主题，配色与图标风格对齐 gxwtf.cn
 
