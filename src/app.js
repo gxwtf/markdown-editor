@@ -375,7 +375,8 @@ export function mountApp() {
       const context = editor.getAIInput();
       const result = await openAiDialog({
         hasSelection: Boolean(context.selection.trim()),
-        request: ({ instruction, signal }) => requestAiWrite(
+        selection: context.selection,
+        request: ({ instruction, signal, onDelta }) => requestAiWrite(
           {
             instruction,
             selection: context.selection,
@@ -383,7 +384,7 @@ export function mountApp() {
             after: context.after,
             mode: state.mode,
           },
-          { signal }
+          { signal, onDelta }
         ),
       });
       if (!result) return;
